@@ -46,12 +46,16 @@ const items = [
     icon: PiTestTubeFill,
   },
 ];
+
 const Explore = () => {
   const [dropDownOpen, setDropDownOpen] = useState(false);
+  const [top, setTop] = useState(0);
   const exploreRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLDivElement>(null);
 
+  // close on click outside
   useEffect(() => {
-    const handlClickOutside = (event: MouseEvent) => {
+    const handleClickOutside = (event: MouseEvent) => {
       if (
         exploreRef.current &&
         !exploreRef.current.contains(event.target as Node)
@@ -59,29 +63,51 @@ const Explore = () => {
         setDropDownOpen(false);
       }
     };
-    document.addEventListener("mousedown", handlClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
     return () => {
-      document.removeEventListener("mousedown", handlClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+
+  // keep dropdown aligned under the trigger on resize/scroll
+  useEffect(() => {
+    if (!dropDownOpen) return;
+    const updateTop = () => {
+      if (triggerRef.current) {
+        setTop(triggerRef.current.getBoundingClientRect().bottom + 12);
+      }
+    };
+    updateTop();
+    window.addEventListener("resize", updateTop);
+    window.addEventListener("scroll", updateTop);
+    return () => {
+      window.removeEventListener("resize", updateTop);
+      window.removeEventListener("scroll", updateTop);
+    };
+  }, [dropDownOpen]);
 
   return (
     <div ref={exploreRef} className="relative">
       {/* dropdown trigger */}
       <div
+        ref={triggerRef}
         onClick={() => setDropDownOpen((prev) => !prev)}
-        className="hover:bg-gray-200/70 rounded-lg p-2 transition-all duration-300 ease-in-out text-black/80 font-poppins tracking-wide flex items-center justify-center cursor-pointer"
+        className="text-[14px] font-bold rounded-lg p-2 transition-all duration-300 ease-in-out text-black/80 font-sans tracking-wide flex items-center justify-center cursor-pointer"
       >
         <span>Explore</span>
         {dropDownOpen ? (
-          <RiArrowDropDownLine size={24} />
-        ) : (
           <RiArrowDropUpLine size={24} />
+        ) : (
+          <RiArrowDropDownLine size={24} />
         )}
       </div>
+
       {/* Dropdown */}
       <div
-        className={`w-100 flex flex-col px-1 py-4 justify-center shadow-xl rounded-xl absolute top-[180%] left-2 bg-white border border-gray-200 gap-2 ${dropDownOpen ? "opacity-100 visible" : "opacity-0 invisible"} transition-all ease-linear duration-300`}
+        style={{ top }}
+        className={`fixed inset-x-0 z-50 w-screen flex flex-col px-4 py-4 shadow-xl bg-white border-y border-gray-200 gap-2 ${
+          dropDownOpen ? "opacity-100 visible" : "opacity-0 invisible"
+        } transition-all ease-linear duration-300`}
       >
         {items.map((item, idx) => {
           const Icon = item.icon;

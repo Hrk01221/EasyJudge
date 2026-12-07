@@ -18,19 +18,23 @@ import {
   LuSwords,
 } from "react-icons/lu";
 import { PiRanking, PiTestTubeFill } from "react-icons/pi";
+import { CiSearch } from "react-icons/ci";
 
 const navlinks = [
   {
     name: "Home",
     url: "/",
+    icon: RiHome2Line,
   },
   {
     name: "Problems",
     url: "/problemset",
+    icon: LuFileCode2,
   },
   {
     name: "Contests",
     url: "/contest",
+    icon: RiMedalLine,
   },
 ];
 
@@ -96,37 +100,56 @@ const tools = [
 const Navbar = () => {
   const [isloggedin, setIsloggedin] = useState(false);
   const [mobileSidebar, setMobileSidebar] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const navref = useRef<HTMLDivElement>(null);
 
+  // close mobile sidebar on outside click
   useEffect(() => {
-    const handlClickOutside = (event: MouseEvent) => {
+    const handleClickOutside = (event: MouseEvent) => {
       if (navref.current && !navref.current.contains(event.target as Node)) {
         setMobileSidebar(false);
       }
     };
-    document.addEventListener("mousedown", handlClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
     return () => {
-      document.removeEventListener("mousedown", handlClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+
+  // show bottom border once the page is scrolled
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 0);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
-    <nav className="fixed w-full py-6 shadow-lg z-50 bg-white">
-      <div className="container mx-auto px-6 lg:px-30 flex justify-between">
+    <nav
+      className={`fixed w-full py-3 z-50 bg-white border-b transition-all duration-300 ${
+        scrolled ? "border-gray-200 shadow-lg" : "border-transparent"
+      }`}
+    >
+      <div className="container mx-auto px-6 lg:px-10 flex justify-between">
         {/* Left side with logo */}
         <Logo />
-        <div className="hidden relative lg:flex items-center justify-center gap-8 font-poppins tracking-wide">
+        <div className="hidden relative lg:flex items-center justify-center gap-8 tracking-wide font-sans">
           {navlinks.map((links, idx) => {
+            const Icon = links.icon;
             return (
               <NavLink
                 to={links.url}
                 key={idx}
                 className={({ isActive }) =>
                   isActive
-                    ? "bg-gray-100 rounded-xl px-3 py-2 tracking-widest text-black border"
-                    : "hover:bg-gray-100 rounded-xl px-3 py-2 transition-all duration-300 ease-in-out text-black/80 border border-white"
+                    ? "bg-logoright/10 rounded-sm px-4 py-2 text-logoright font-bold text-[14px]"
+                    : "hover:bg-logoright/10 hover:text-logoright rounded-sm px-4 py-2 transition-all duration-300 ease-in-out text-black/70 font-semibold border border-white text-[14px]"
                 }
               >
-                {links.name}
+                <div className="flex justify-center items-center gap-2">
+                  <Icon />
+                  {links.name}
+                </div>
               </NavLink>
             );
           })}
@@ -134,31 +157,25 @@ const Navbar = () => {
         </div>
 
         {/* CTA web */}
-        <div className="hidden lg:flex items-center justify-center gap-8 font-bold tracking-wide">
+        <div className="hidden lg:flex items-center justify-center gap-4 font-bold text-[14px] font-mono tracking-widest">
+          <div className="border px-3 py-2 font-bold rounded-lg cursor-pointer hover:border-logoright hover:text-logoright transition-all duration-500 ease-in-out">
+            <CiSearch size={20}/>
+          </div>
           {!isloggedin && (
             <>
-              <Link to={"/sign-in"} className="hover:bg-gray-100 px-4 py-2 rounded-lg">Sign In</Link>
+              <Link
+                to={"/sign-in"}
+                className="hover:bg-gray-100 px-4 py-2 rounded-lg"
+              >
+                Login
+              </Link>
               <Link
                 to={"/sign-up"}
-                className="px-4 py-2 bg-logoright rounded-xl text-white"
+                className="px-4 py-2 bg-logoright rounded-sm text-white"
               >
                 Sign Up
               </Link>
             </>
-          )}
-          {isloggedin && (
-            <div className="font-normal flex gap-4 items-center">
-              <Link
-                to={"/profile"}
-                className="cursor-pointer border-2 border-dashed px-4 py-1 rounded-lg hover:scale-105 tracking-widest font-bold font-mono text-lg transition-all ease-in-out duration-300"
-              >
-                Hrk
-              </Link>
-              |
-              <div className="px-4 py-2 bg-logoright rounded-xl text-white cursor-pointer hover:scale-105">
-                Logout
-              </div>
-            </div>
           )}
         </div>
 
@@ -172,14 +189,13 @@ const Navbar = () => {
 
         <div
           ref={navref}
-          className={`lg:hidden w-[70%] h-[125vh] absolute right-0 top-0 shadow-2xl bg-white ${mobileSidebar ? "translate-x-0":"translate-x-full"} transition-all ease-in duration-100`}
+          className={`lg:hidden w-[70%] h-[125vh] absolute right-0 top-0 shadow-2xl bg-white ${mobileSidebar ? "translate-x-0" : "translate-x-full"} transition-all ease-in duration-100`}
         >
           <RiCloseLine
             onClick={() => setMobileSidebar((prev) => !prev)}
             size={24}
             className="absolute top-2 left-2 cursor-pointer"
           />
-          {/* here islogged in was used */}
           {isloggedin && (
             <div className="mt-15 px-2 space-y-6">
               <div className="text-gray-400 text-[12px]">Logged in as</div>
@@ -196,7 +212,6 @@ const Navbar = () => {
               </div>
             </div>
           )}
-          {/* here islogged in was used */}
           <div
             className={`flex flex-col gap-2 ${isloggedin ? "mt-5" : "mt-15"} px-2`}
           >
@@ -205,7 +220,7 @@ const Navbar = () => {
                 <span className="text-[11px] text-gray-400">Get started</span>
                 <Link
                   onClick={() => setMobileSidebar(false)}
-                  to={"sign-in"}
+                  to={"/sign-in"}
                   className="bg-white p-2 rounded-lg hover:bg-gray-200"
                 >
                   <span className="flex items-center gap-4">
@@ -215,7 +230,7 @@ const Navbar = () => {
                 </Link>
                 <Link
                   onClick={() => setMobileSidebar(false)}
-                  to={"sign-up"}
+                  to={"/sign-up"}
                   className="bg-logoright p-2 rounded-lg text-white font-bold"
                 >
                   <span className="flex items-center gap-4">

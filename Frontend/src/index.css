@@ -10,8 +10,8 @@
 @theme {
   --font-poppins: "Poppins", sans-serif;
   --font-tektur: "Tektur", sans-serif;
-  --color-logoleft: #90DDAA;
-  --color-logoright: #B180F0;
+  --color-logoleft: #202A40	;
+  --color-logoright: #FF6B6B;
 }
 
 @theme inline {
