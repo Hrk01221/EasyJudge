@@ -98,7 +98,7 @@ const tools = [
 ];
 
 const Navbar = () => {
-  const [isloggedin, setIsloggedin] = useState(false);
+  const [isloggedin] = useState(false);
   const [mobileSidebar, setMobileSidebar] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const navref = useRef<HTMLDivElement>(null);
