@@ -8,9 +8,9 @@ import {
   RiFileList3Line,
 } from "react-icons/ri";
 import { IoIosLogIn } from "react-icons/io";
-import { IoBookOutline, IoCreateOutline } from "react-icons/io5";
+import { IoBookOutline } from "react-icons/io5";
 import { RiHome2Line } from "react-icons/ri";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   LuBrain,
   LuFileCode2,
@@ -24,7 +24,6 @@ import {
   LuSearch,
 } from "react-icons/lu";
 import { PiRanking, PiTestTubeFill } from "react-icons/pi";
-import { CiSearch } from "react-icons/ci";
 import { AiOutlineExclamationCircle } from "react-icons/ai";
 import { TfiHelpAlt } from "react-icons/tfi";
 import { RiArrowDropDownLine } from "react-icons/ri";
