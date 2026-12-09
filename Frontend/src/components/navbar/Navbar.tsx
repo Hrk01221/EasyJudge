@@ -15,10 +15,13 @@ import {
   LuBrain,
   LuFileCode2,
   LuLaptopMinimal,
+  LuMessageCircleMore,
   LuSwords,
 } from "react-icons/lu";
 import { PiRanking, PiTestTubeFill } from "react-icons/pi";
 import { CiSearch } from "react-icons/ci";
+import { AiOutlineExclamationCircle } from "react-icons/ai";
+import { TfiHelpAlt } from "react-icons/tfi";
 
 const navlinks = [
   {
@@ -96,7 +99,26 @@ const tools = [
     icon: PiTestTubeFill,
   },
 ];
-
+const about = [
+  {
+    name: "About EasyJudge",
+    description: "Discover EasyJudge and what we offer.",
+    url: "/about",
+    icon: AiOutlineExclamationCircle,
+  },
+  {
+    name: "Contact Us",
+    description: "Get in touch with the EasyJudge team.",
+    url: "/contact_us",
+    icon: LuMessageCircleMore,
+  },
+  {
+    name: "Help",
+    description: "Find answers and get help using EasyJudge.",
+    url: "/help",
+    icon: TfiHelpAlt,
+  },
+];
 const Navbar = () => {
   const [isloggedin] = useState(false);
   const [mobileSidebar, setMobileSidebar] = useState(false);
@@ -127,7 +149,11 @@ const Navbar = () => {
   return (
     <nav
       className={`fixed w-full py-3 z-50 bg-white border-b transition-all duration-300 ${
-        scrolled ? "border-gray-200 shadow-lg" : "border-transparent"
+        mobileSidebar
+          ? "border-gray-200 shadow-lg"
+          : scrolled
+            ? "border-gray-200 shadow-lg"
+            : "border-transparent"
       }`}
     >
       <div className="container mx-auto px-6 lg:px-10 flex justify-between">
@@ -158,8 +184,8 @@ const Navbar = () => {
 
         {/* CTA web */}
         <div className="hidden lg:flex items-center justify-center gap-4 font-bold text-[14px] font-mono tracking-widest">
-          <div className="border px-3 py-2 font-bold rounded-lg cursor-pointer hover:border-logoright hover:text-logoright transition-all duration-500 ease-in-out">
-            <CiSearch size={20}/>
+          <div className="border px-3 py-2 font-bold rounded-lg cursor-pointer hover:border-logoright hover:text-logoright transition-all duration-500 ease-in-out border-b-2 border-b-logoright">
+            <CiSearch size={20} />
           </div>
           {!isloggedin && (
             <>
@@ -180,66 +206,47 @@ const Navbar = () => {
         </div>
 
         {/*for mobile */}
-        <div
-          onClick={() => setMobileSidebar((prev) => !prev)}
-          className="lg:hidden border border-gray-500 px-2 py-2 rounded-lg cursor-pointer"
-        >
-          <RiMenu3Line size={18} className="lg:hidden" />
+        <div className="flex gap-4 lg:hidden">
+          <div className="lg:hidden border px-3 py-2 font-bold rounded-lg cursor-pointer hover:border-logoright hover:text-logoright transition-all duration-500 ease-in-out border-b-2 border-b-logoright">
+            <CiSearch size={20} />
+          </div>
+          <div
+            onClick={() => setMobileSidebar((prev) => !prev)}
+            className="lg:hidden border border-red-400 px-2 py-2 rounded-lg cursor-pointer text-red-500 bg-logoright/10"
+          >
+            {!mobileSidebar && <RiMenu3Line size={18} className="lg:hidden" />}
+            {mobileSidebar && <RiCloseLine size={20} className="lg:hidden" />}
+          </div>
         </div>
 
         <div
           ref={navref}
-          className={`lg:hidden w-[70%] h-[125vh] absolute right-0 top-0 shadow-2xl bg-white ${mobileSidebar ? "translate-x-0" : "translate-x-full"} transition-all ease-in duration-100`}
+          className={`lg:hidden mt-16 w-screen absolute right-0 top-0 bg-white ${mobileSidebar ? "translate-x-0" : "translate-x-full"} transition-all ease-in duration-100 max-h-[calc(100dvh-80px)] overflow-y-auto`}
         >
-          <RiCloseLine
-            onClick={() => setMobileSidebar((prev) => !prev)}
-            size={24}
-            className="absolute top-2 left-2 cursor-pointer"
-          />
-          {isloggedin && (
-            <div className="mt-15 px-2 space-y-6">
-              <div className="text-gray-400 text-[12px]">Logged in as</div>
-              <div className=" flex justify-center px-6 items-center">
-                <Link
-                  to={"/profile"}
-                  className="cursor-pointer border-2 border-dashed rounded-lg px-10 py-1 hover:scale-105 tracking-widest font-bold font-mono text-lg"
-                >
-                  Hrk
-                </Link>
-              </div>
-              <div className="px-4 py-2 bg-black rounded-lg cursor-pointer text-white font-bold absolute top-2 right-2">
-                Logout
-              </div>
+          <div className={`flex flex-col gap-2 mt-5 px-2`}>
+            <div className="flex flex-col gap-2">
+              <span className="text-[11px] text-gray-400">Get started</span>
+              <Link
+                onClick={() => setMobileSidebar(false)}
+                to={"/sign-in"}
+                className="bg-white p-2 rounded-lg hover:bg-gray-200"
+              >
+                <span className="flex items-center gap-4">
+                  <IoIosLogIn size={18} />
+                  Sign In
+                </span>
+              </Link>
+              <Link
+                onClick={() => setMobileSidebar(false)}
+                to={"/sign-up"}
+                className="bg-logoright p-2 rounded-lg text-white font-bold"
+              >
+                <span className="flex items-center gap-4">
+                  <IoCreateOutline size={18} />
+                  Sign Up
+                </span>
+              </Link>
             </div>
-          )}
-          <div
-            className={`flex flex-col gap-2 ${isloggedin ? "mt-5" : "mt-15"} px-2`}
-          >
-            {!isloggedin && (
-              <div className="flex flex-col gap-2">
-                <span className="text-[11px] text-gray-400">Get started</span>
-                <Link
-                  onClick={() => setMobileSidebar(false)}
-                  to={"/sign-in"}
-                  className="bg-white p-2 rounded-lg hover:bg-gray-200"
-                >
-                  <span className="flex items-center gap-4">
-                    <IoIosLogIn size={18} />
-                    Sign In
-                  </span>
-                </Link>
-                <Link
-                  onClick={() => setMobileSidebar(false)}
-                  to={"/sign-up"}
-                  className="bg-logoright p-2 rounded-lg text-white font-bold"
-                >
-                  <span className="flex items-center gap-4">
-                    <IoCreateOutline size={18} />
-                    Sign Up
-                  </span>
-                </Link>
-              </div>
-            )}
 
             <div className="w-full h-px bg-linear-to-r from-gray-300 via-gray-200 to-gray-100 m-2"></div>
 
@@ -255,8 +262,10 @@ const Navbar = () => {
                     className={`bg-white p-2 rounded-lg hover:bg-gray-200`}
                   >
                     <span className="flex items-center gap-4">
-                      <Icon size={18} />
-                      {p.name}
+                      <Icon size={18} className="text-gray-500" />
+                      <span className="text-[14px] font-sans tracking-wide">
+                        {p.name}
+                      </span>
                     </span>
                   </Link>
                 );
@@ -277,8 +286,10 @@ const Navbar = () => {
                     className={`bg-white p-2 rounded-lg hover:bg-gray-200`}
                   >
                     <span className="flex items-center gap-4">
-                      <Icon size={18} />
-                      {p.name}
+                      <Icon size={18} className="text-gray-500" />
+                      <span className="text-[14px] font-sans tracking-wide">
+                        {p.name}
+                      </span>
                     </span>
                   </Link>
                 );
@@ -299,8 +310,34 @@ const Navbar = () => {
                     className={`bg-white p-2 rounded-lg hover:bg-gray-200`}
                   >
                     <span className="flex items-center gap-4">
-                      <Icon size={18} />
-                      {p.name}
+                      <Icon size={18} className="text-gray-500" />
+                      <span className="text-[14px] font-sans tracking-wide">
+                        {p.name}
+                      </span>
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+
+            <div className="w-full h-px bg-linear-to-r from-gray-300 via-gray-200 to-gray-100 m-2"></div>
+
+            <div className="flex flex-col">
+              <span className="text-[11px] text-gray-400">Faq</span>
+              {about.map((p, ind) => {
+                const Icon = p.icon;
+                return (
+                  <Link
+                    onClick={() => setMobileSidebar(false)}
+                    key={ind}
+                    to={p.url}
+                    className={`bg-white p-2 rounded-lg hover:bg-gray-200`}
+                  >
+                    <span className="flex items-center gap-4">
+                      <Icon size={18} className="text-gray-500" />
+                      <span className="text-[14px] font-sans tracking-wide">
+                        {p.name}
+                      </span>
                     </span>
                   </Link>
                 );

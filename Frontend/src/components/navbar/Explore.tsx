@@ -233,7 +233,7 @@ const Explore = () => {
                     `${
                       isActive
                         ? "flex items-center gap-4 w-full rounded-lg px-2 py-2 cursor-pointer"
-                        : "flex items-center gap-4 w-full border border-white rounded-lg px-2 py-2 cursor-pointer hover:bg-gray-50"
+                        : "flex items-center gap-4 w-full border border-white rounded-lg px-2 py-2 cursor-pointer hover:bg-gray-100"
                     }
         ${dropDownOpen ? "opacity-100" : "opacity-0"}
         transition-all duration-300
@@ -277,7 +277,7 @@ const Explore = () => {
                     `${
                       isActive
                         ? "flex items-center gap-4 w-full rounded-lg px-2 py-2 cursor-pointer"
-                        : "flex items-center gap-4 w-full border border-white rounded-lg px-2 py-2 cursor-pointer hover:bg-gray-50"
+                        : "flex items-center gap-4 w-full border border-white rounded-lg px-2 py-2 cursor-pointer hover:bg-gray-100"
                     }
         ${dropDownOpen ? "opacity-100" : "opacity-0"}
         transition-all duration-300
@@ -321,7 +321,7 @@ const Explore = () => {
                     `${
                       isActive
                         ? "flex items-center gap-4 w-full rounded-lg px-2 py-2 cursor-pointer"
-                        : "flex items-center gap-4 w-full border border-white rounded-lg px-2 py-2 cursor-pointer hover:bg-gray-50"
+                        : "flex items-center gap-4 w-full border border-white rounded-lg px-2 py-2 cursor-pointer hover:bg-gray-100"
                     }
         ${dropDownOpen ? "opacity-100" : "opacity-0"}
         transition-all duration-300
