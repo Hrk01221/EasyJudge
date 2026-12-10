@@ -208,7 +208,7 @@ const Navbar = () => {
               <div className="flex gap-1 items-center justify-center cursor-pointer group-hover:bg-logoleft/10 rounded-sm px-6 py-2 text-logoleft text-sm font-bold transition-colors duration-300">
                 <span>Hrk</span>
                 <RiArrowDropDownLine
-                  size={18}
+                  size={24}
                   className="transition-transform duration-300 group-hover:rotate-180 text-logoright"
                 />
               </div>

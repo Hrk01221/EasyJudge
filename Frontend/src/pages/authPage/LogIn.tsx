@@ -1,62 +1,296 @@
-import { Link } from "react-router-dom";
-import Logo from "../../components/Logo";
-import { PiEyeLight,PiEyeSlash } from "react-icons/pi";
-import { useState } from "react";
-const LogIn = () => {
-  const [showPassword , SetShowPassword] = useState(false);
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import Editor from "@monaco-editor/react";
+import { FcGoogle } from "react-icons/fc";
+import { FaGithub, FaEye, FaEyeSlash } from "react-icons/fa";
+
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+
+const WELCOME_CODE = `
+// Welcome to EasyJudge!
+// Solve. Submit. Get judged in seconds.
+int main() {
+    cout << "Welcome back to EasyJudge, " << user << "!\\n";
+    cout << "Ready to collect some ACs today?\\n";
+    return 0;
+}
+`;
+
+const Login = () => {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [remember, setRemember] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // OAuth: backend handles the provider redirect + callback
+  const oauthLogin = (provider: "google" | "github") => {
+    window.location.href = `${API_URL}/auth/${provider}/login`;
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      // FastAPI's OAuth2PasswordRequestForm expects form-urlencoded "username" + "password"
+      const res = await fetch(`${API_URL}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ username: email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail ?? "Login failed");
+
+      const storage = remember ? localStorage : sessionStorage;
+      storage.setItem("token", data.access_token);
+      navigate("/problems");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div className="flex justify-center items-center min-h-screen text-2xl">
-      <div className="h-[80vh] lg:h-[60vh] w-full lg:w-[25%] lg:border flex flex-col items-center py-4 lg:shadow-xl relative">
-        <div className="flex flex-col gap-4 items-center justify-between h-1/4">
-          <Logo />
-          <h1 className="font-mono text-center tracking-tight text-xl lg:text-2xl">
-            Welcome back to EasyJudge! <br />{" "}
-            <Link to={"/sign-up"} className="text-sm text-gray-600">
-              Don't have an account?{" "}
-              <span className="text-blue-500 font-bold cursor-pointer">
-                SignUp
+    <div className="lg:pt-16 h-screen box-border flex justify-center items-center lg:bg-linear-to-br from-logoright/10 via-logoright/5 to-logoright/2">
+      <div className="w-[95%] lg:w-[80%] h-[80%] lg:h-[calc(100%-4rem)] grid lg:grid-cols-2 shadow-[0_25px_70px_-20px_rgba(0,0,0,0.45)] ring-1 ring-black/5 rounded-2xl overflow-hidden">
+        {/* left */}
+        <div className="hidden p-6 lg:flex flex-col gap-4 bg-[#0f1117] text-gray-200">
+          <div className="text-center">
+            <h2 className="text-2xl font-bold flex gap-2 mb-2 justify-center items-center">
+              Welcome back to
+              <span className="text-lg lg:text-xl font-tektur font-bold tracking-wide bg-white px-4 py-1 rounded-lg">
+                <span className="text-logoleft">Easy</span>
+                <span className="text-logoright">Judge</span>
               </span>
-            </Link>
-          </h1>
-        </div>
-        <form className="flex flex-col justify-center items-center gap-8 flex-1 w-full">
-          <div className="flex flex-col gap-8 w-full items-center">
-            {" "}
-            <div className="flex flex-col text-sm w-[80%] gap-2">
-              <span className="flex">
-                Username <span className="text-sm text-red-400">*</span>
-              </span>
-              <input
-                placeholder="Your name ex. HRK"
-                type="text"
-                className="h-10 rounded-lg border px-4 outline-none focus:border-purple-400"
+            </h2>
+            <p className="text-sm text-gray-400 mt-1">
+              Write. Submit. Get your verdict in seconds.
+            </p>
+          </div>
+
+          {/* editor window */}
+          <div className="flex-1 min-h-0 flex flex-col rounded-xl overflow-hidden border border-white/10 bg-[#1e1e1e]">
+            {/* title bar */}
+            <div className="flex items-center justify-between px-3 py-2 bg-[#252526] border-b border-white/10">
+              <div className="flex items-center gap-2">
+                <span className="w-3 h-3 rounded-full bg-red-500" />
+                <span className="w-3 h-3 rounded-full bg-yellow-500" />
+                <span className="w-3 h-3 rounded-full bg-green-500" />
+                <span className="ml-3 text-xs text-gray-300 bg-[#1e1e1e] px-3 py-1 rounded-t">
+                  welcome.cpp
+                </span>
+              </div>
+              <span className="text-xs text-gray-400">C++17 · GNU G++</span>
+            </div>
+
+            {/* code */}
+            <div className="flex-1 min-h-0">
+              <Editor
+                height="100%"
+                language="cpp"
+                theme="vs-dark"
+                value={WELCOME_CODE}
+                loading={
+                  <div className="text-gray-400 text-sm p-4">
+                    Loading editor…
+                  </div>
+                }
+                options={{
+                  readOnly: true,
+                  domReadOnly: true,
+                  minimap: { enabled: false },
+                  fontSize: 14,
+                  scrollBeyondLastLine: false,
+                  renderLineHighlight: "none",
+                  contextmenu: false,
+                  overviewRulerLanes: 0,
+                  folding: false,
+                  padding: { top: 12 },
+                  scrollbar: { vertical: "hidden", horizontal: "hidden" },
+                }}
               />
             </div>
-            <div className="flex flex-col text-sm w-[80%] gap-2">
-              <span className="flex">
-                Password <span className="text-sm text-red-400">*</span>
-              </span>
-              <div className="relative">
-                <input
-                  placeholder="* * * * * * * *"
-                  type={showPassword ? "text" : "password"}
-                  className="h-10 w-full rounded-lg border px-4 pr-10 outline-none focus:border-purple-400 placeholder:font-bold"
-                />
-                {showPassword && <PiEyeLight onClick={()=>SetShowPassword((e)=>e = !e)} className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-lg text-gray-500" />}
-                {!showPassword && <PiEyeSlash onClick={()=>SetShowPassword((e)=>e = !e)} className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-lg text-gray-500" />}
+
+            {/* console / verdict */}
+            <div className="border-t border-white/10 bg-[#181818] px-4 py-3 font-mono text-xs space-y-1">
+              <div className="text-gray-500">$ ./welcome &lt; input.txt</div>
+              <div className="text-gray-300">Welcome back to EasyJudge</div>
+              <div className="text-gray-300">
+                Ready to collect some ACs today?
+              </div>
+              <div className="flex items-center gap-3 pt-2">
+                <span className="px-2 py-0.5 rounded bg-green-500/15 text-green-400 font-semibold">
+                  ✓ Accepted
+                </span>
+                <span className="text-gray-400">Time: 15 ms</span>
+                <span className="text-gray-400">Memory: 3.2 MB</span>
               </div>
             </div>
           </div>
-          <div className="text-sm flex justify-start w-[80%] text-gray-500 tracking-wide cursor-pointer">
-            Forgot Password?
+
+          {/* small stats strip */}
+          <div className="grid grid-cols-3 gap-3 text-center">
+            {[
+              { label: "Languages", value: "C++ · Py · Java" },
+              { label: "Verdicts", value: "AC · WA · TLE" },
+              { label: "Judging", value: "Sandboxed" },
+            ].map((s) => (
+              <div
+                key={s.label}
+                className="rounded-lg bg-white/5 border border-white/10 py-2"
+              >
+                <div className="text-sm font-semibold text-gray-100">
+                  {s.value}
+                </div>
+                <div className="text-[11px] text-gray-400">{s.label}</div>
+              </div>
+            ))}
           </div>
-          <div className="border px-16 py-2 bg-logoright font-medium text-white text-sm tracking-wide rounded-lg cursor-pointer">
-            Login
+        </div>
+
+        {/* right */}
+        <div className="bg-linear-to-br from-white to-logoright/10 flex flex-col items-center justify-between p-8 overflow-y-auto">
+          <div className="flex flex-col gap-2 justify-center items-center">
+            <h1 className="text-2xl font-sans font-bold">Sign in</h1>
+            <span className="text-[12px] text-gray-500 italic">
+              Welcome back! Your next coding challenge awaits.
+            </span>
           </div>
-        </form>
+
+          <div className="lg:hidden bg-linear-to-r from-logoleft/20 via-logoleft/10 to-logoleft/5 w-full h-px"></div>
+
+          <div className="w-full max-w-sm">
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="email"
+                  className="block text-sm font-medium text-gray-700 mb-1"
+                >
+                  Email or username
+                </label>
+                <input
+                  id="email"
+                  type="text"
+                  autoComplete="username"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-logoright focus:ring-2 focus:ring-logoright/20"
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label
+                    htmlFor="password"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    Password
+                  </label>
+                  <Link
+                    to="/forgot-password"
+                    className="text-xs text-logoright hover:underline"
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
+                <div className="relative">
+                  <input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••••••••"
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2.5 pr-10 text-sm outline-none focus:border-logoright focus:ring-2 focus:ring-logoright/20"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((s) => !s)}
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
+                    className="cursor-pointer absolute inset-y-0 right-0 px-3 text-gray-400 hover:text-gray-600"
+                  >
+                    {showPassword ? <FaEyeSlash /> : <FaEye />}
+                  </button>
+                </div>
+              </div>
+
+              <label className="flex items-center gap-2 text-sm text-gray-600 select-none cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(e) => setRemember(e.target.checked)}
+                  className="accent-logoright cursor-pointer"
+                />
+                Remember me
+              </label>
+
+              {error && (
+                <div className="text-[12px] text-red-600 flex justify-end">
+                  *{error}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full rounded-lg bg-red-500 cursor-pointer py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition"
+              >
+                {loading ? "Signing in…" : "Sign in"}
+              </button>
+            </form>
+
+            {/* divider */}
+            <div className="flex items-center gap-3 my-6">
+              <div className="h-px flex-1 bg-gray-200" />
+              <span className="text-xs text-gray-400 tracking-wide">
+                or sign-in using
+              </span>
+              <div className="h-px flex-1 bg-gray-200" />
+            </div>
+
+            {/* OAuth buttons */}
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => oauthLogin("google")}
+                className="cursor-pointer flex items-center justify-center gap-2 rounded-lg border border-gray-300 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition"
+              >
+                <FcGoogle className="text-xl" />
+                Google
+              </button>
+              <button
+                type="button"
+                onClick={() => oauthLogin("github")}
+                className="cursor-pointer flex items-center justify-center gap-2 rounded-lg bg-[#24292f] py-2.5 text-sm font-medium text-white hover:bg-[#1b1f23] transition"
+              >
+                <FaGithub className="text-xl" />
+                GitHub
+              </button>
+            </div>
+
+            <div className="text-sm text-gray-500 mt-8 gap-2 flex justify-center items-center">
+              Don't have an account?
+              <Link
+                to="/sign-up"
+                className="font-medium text-logoright hover:underline"
+              >
+                Create one
+              </Link>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
 };
 
-export default LogIn;
+export default Login;

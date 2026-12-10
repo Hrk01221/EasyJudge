@@ -15,64 +15,62 @@ import Register from "./pages/authPage/Register";
 
 const router = createBrowserRouter([
   {
-    path : "/",
-    element : <Layout/>,
+    path: "/",
+    element: <Layout />,
     children: [
       {
-        index : true,
-        element : <Home/>
+        index: true,
+        element: <Home />,
       },
       {
-        path : "/problemset",
-        element : <Problemset/>
+        path: "/problemset",
+        element: <Problemset />,
       },
       {
-        path : "/contest",
-        element : <Contest/>
+        path: "/contest",
+        element: <Contest />,
       },
       {
-        path : "/rank",
-        element : <Leaderboard/>
+        path: "/rank",
+        element: <Leaderboard />,
       },
       {
-        path : "/blogs",
-        element : <Blogs/>
+        path: "/blogs",
+        element: <Blogs />,
       },
       {
-        path : "/dual",
-        element : <Dual/>
+        path: "/dual",
+        element: <Dual />,
       },
       {
-        path : "/learn",
-        element : <Learn/>
+        path: "/learn",
+        element: <Learn />,
       },
       {
-        path : "/compiler",
-        element : <Compiler/>
+        path: "/compiler",
+        element: <Compiler />,
       },
       {
-        path : "/gen-tc",
-        element : <TestGenerator/>
+        path: "/gen-tc",
+        element: <TestGenerator />,
       },
-    ]
+      {
+        path: "/sign-in",
+        element: <LogIn />,
+      },
+      {
+        path: "/sign-up",
+        element: <Register />,
+      },
+    ],
   },
   {
-    path : "/sign-in",
-    element : <LogIn/>
+    path: "/ai",
+    element: <AiCompanion />,
   },
-  {
-    path : "/sign-up",
-    element : <Register/>
-  },
-  {
-    path : "/ai",
-    element : <AiCompanion/>
-  }
-])
+]);
 function App() {
-  return (
-    <RouterProvider router={router}/>
-  );
+  return <RouterProvider router={router} />;
 }
 
 export default App;
