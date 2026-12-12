@@ -137,7 +137,7 @@ const Login = () => {
             {[
               { label: "Languages", value: "C++ · Py · Java" },
               { label: "Verdicts", value: "AC · WA · TLE" },
-              { label: "Judging", value: "Sandboxed" },
+              { label: "Judging", value: "Instant" },
             ].map((s) => (
               <div
                 key={s.label}
@@ -166,12 +166,15 @@ const Login = () => {
           <div className="w-full max-w-sm">
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label
-                  htmlFor="email"
-                  className="block text-sm font-medium text-gray-700 mb-1"
-                >
-                  Email or username
-                </label>
+                <div className="flex items-center gap-1">
+                  <label
+                    htmlFor="email"
+                    className="block text-sm font-medium text-gray-700 mb-1"
+                  >
+                    Email or username
+                  </label>
+                  <span className="text-red-500">*</span>
+                </div>
                 <input
                   id="email"
                   type="text"
@@ -186,12 +189,15 @@ const Login = () => {
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label
-                    htmlFor="password"
-                    className="block text-sm font-medium text-gray-700"
-                  >
-                    Password
-                  </label>
+                  <div className="flex items-center gap-1">
+                    <label
+                      htmlFor="password"
+                      className="block text-sm font-medium text-gray-700"
+                    >
+                      Password
+                    </label>
+                    <span className="text-red-500">*</span>
+                  </div>
                   <Link
                     to="/forgot-password"
                     className="text-xs text-logoright hover:underline"

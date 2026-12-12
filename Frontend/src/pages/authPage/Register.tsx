@@ -211,12 +211,15 @@ const Register = () => {
             <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
               {/* username */}
               <div>
-                <label
-                  htmlFor="username"
-                  className="block text-sm font-medium text-gray-700 mb-1"
-                >
-                  Username
-                </label>
+                <div className="flex items-center gap-1">
+                  <label
+                    htmlFor="username"
+                    className="block text-sm font-medium text-gray-700 mb-1"
+                  >
+                    Username
+                  </label>
+                  <span className="text-red-500">*</span>
+                </div>
                 <input
                   id="username"
                   type="text"
@@ -231,12 +234,15 @@ const Register = () => {
 
               {/* email */}
               <div>
-                <label
-                  htmlFor="email"
-                  className="block text-sm font-medium text-gray-700 mb-1"
-                >
-                  Email
-                </label>
+                <div className="flex items-center gap-1">
+                  <label
+                    htmlFor="email"
+                    className="block text-sm font-medium text-gray-700 mb-1"
+                  >
+                    Email
+                  </label>
+                  <span className="text-red-500">*</span>
+                </div>
                 <input
                   id="email"
                   type="email"
@@ -251,12 +257,15 @@ const Register = () => {
 
               {/* password + strength */}
               <div>
-                <label
-                  htmlFor="password"
-                  className="block text-sm font-medium text-gray-700 mb-1"
-                >
-                  Password
-                </label>
+                <div className="flex items-center gap-1">
+                  <label
+                    htmlFor="password"
+                    className="block text-sm font-medium text-gray-700 mb-1"
+                  >
+                    Password
+                  </label>
+                  <span className="text-red-500">*</span>
+                </div>
                 <div className="relative">
                   <input
                     id="password"
@@ -302,12 +311,15 @@ const Register = () => {
 
               {/* confirm */}
               <div>
-                <label
-                  htmlFor="confirm"
-                  className="block text-sm font-medium text-gray-700 mb-1"
-                >
-                  Confirm password
-                </label>
+                <div className="flex items-center gap-1">
+                  <label
+                    htmlFor="confirm"
+                    className="block text-sm font-medium text-gray-700 mb-1"
+                  >
+                    Confirm password
+                  </label>
+                  <span className="text-red-500">*</span>
+                </div>
                 <input
                   id="confirm"
                   type={showPassword ? "text" : "password"}

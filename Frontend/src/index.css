@@ -12,6 +12,11 @@
   --font-tektur: "Tektur", sans-serif;
   --color-logoleft: #202A40	;
   --color-logoright: #FF6B6B;
+
+  --color-snow: #FAFBFC;
+  --color-ghost: #F6F8FA;
+  --color-cloud: #F1F4F8;
+  --color-mist: #E8ECF2;
 }
 
 @theme inline {
