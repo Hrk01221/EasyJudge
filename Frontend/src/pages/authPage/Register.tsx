@@ -98,7 +98,7 @@ const Register = () => {
 
   return (
     <div className="pt-20 lg:pb-4 min-h-screen box-border flex justify-center items-center lg:bg-linear-to-br from-logoright/10 via-logoright/5 to-logoright/2">
-      <div className="w-[95%] lg:w-[85%] xl:w-[80%] lg:min-h-[calc(100vh-6rem)] grid lg:grid-cols-2 shadow-[0_25px_70px_-20px_rgba(0,0,0,0.45)] ring-1 ring-black/5 rounded-2xl overflow-hidden">
+      <div className="w-[95%] lg:w-[85%] xl:w-[80%] lg:min-h-[calc(100vh-6rem)] grid lg:grid-cols-2 shadow-[0_25px_70px_-20px_rgba(0,0,0,0.45)] ring-1 ring-black/5 rounded-2xl overflow-hidden animate-fade-in animation-delay-100">
         {/* left (dark showcase) — mirrored from the sign-in page */}
         <div className="hidden p-6 lg:flex flex-col gap-4 bg-[#0f1117] text-gray-200">
           <div className="text-center">

@@ -56,7 +56,7 @@ const Login = () => {
 
   return (
     <div className="lg:pt-16 h-screen box-border flex justify-center items-center lg:bg-linear-to-br from-logoright/10 via-logoright/5 to-logoright/2">
-      <div className="w-[95%] lg:w-[80%] h-[80%] lg:h-[calc(100%-4rem)] grid lg:grid-cols-2 shadow-[0_25px_70px_-20px_rgba(0,0,0,0.45)] ring-1 ring-black/5 rounded-2xl overflow-hidden">
+      <div className="w-[95%] lg:w-[80%] h-[80%] lg:h-[calc(100%-4rem)] grid lg:grid-cols-2 shadow-[0_25px_70px_-20px_rgba(0,0,0,0.45)] ring-1 ring-black/5 rounded-2xl overflow-hidden animate-fade-in animation-delay-100">
         {/* left */}
         <div className="hidden p-6 lg:flex flex-col gap-4 bg-[#0f1117] text-gray-200">
           <div className="text-center">

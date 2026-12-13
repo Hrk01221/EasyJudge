@@ -178,7 +178,7 @@ const Explore = () => {
         } transition-all ease-linear duration-300`}
       >
         <div className="grid grid-cols-4 gap-4 font-sans">
-          <div className="p-4">
+          <div className="p-4 animate-fade-in animation-delay">
             <h1 className="text-sm text-gray-400 mb-4 ml-2">Pages</h1>
             {pages.map((item, idx) => {
               const Icon = item.icon;

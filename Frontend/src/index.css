@@ -10,18 +10,18 @@
 @theme {
   --font-poppins: "Poppins", sans-serif;
   --font-tektur: "Tektur", sans-serif;
-  --color-logoleft: #202A40	;
-  --color-logoright: #FF6B6B;
+  --color-logoleft: #202a40;
+  --color-logoright: #ff6b6b;
 
-  --color-snow: #FAFBFC;
-  --color-ghost: #F6F8FA;
-  --color-cloud: #F1F4F8;
-  --color-mist: #E8ECF2;
+  --color-snow: #fafbfc;
+  --color-ghost: #f6f8fa;
+  --color-cloud: #f1f4f8;
+  --color-mist: #e8ecf2;
 }
 
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: 'Geist Variable', sans-serif;
+  --font-sans: "Geist Variable", sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -142,3 +142,51 @@
     @apply font-sans;
   }
 }
+.animate-fade-in {
+  animation: fade-in 0.8s ease-out both;
+}
+
+.animation-delay-100 {
+  animation-delay: 100ms;
+}
+
+.animation-delay-200 {
+  animation-delay: 200ms;
+}
+
+.animation-delay-300 {
+  animation-delay: 300ms;
+}
+
+.animation-delay-400 {
+  animation-delay: 400ms;
+}
+
+.animation-delay-500 {
+  animation-delay: 500ms;
+}
+
+.animation-delay-600 {
+  animation-delay: 600ms;
+}
+.animation-delay-700 {
+  animation-delay: 700ms;
+}
+
+.animation-delay-800 {
+  animation-delay: 800ms;
+}
+
+
+ @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+      filter: blur(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+  }
