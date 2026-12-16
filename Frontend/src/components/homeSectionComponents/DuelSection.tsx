@@ -31,7 +31,7 @@ const DuelSection = () => {
     <div className="px-6 lg:px-10 mt-10 container mx-auto">
       <div className="grid grid-cols-1 lg:grid-cols-2">
         {/* left */}
-        <div className="flex flex-col gap-12">
+        <div className="flex flex-col gap-12 animate-fade-in">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/25 bg-red-500/10 px-3 py-1 text-xs font-semibold text-red-500 w-fit">
             <LuSwords size={13} /> Duel
           </span>
@@ -68,7 +68,7 @@ const DuelSection = () => {
           </div>
         </div>
         {/* right */}
-        <div className="hidden lg:block relative h-115 overflow-hidden rounded-2xl">
+        <div className="hidden lg:block relative h-115 overflow-hidden rounded-2xl animate-fade-in animation-delay-100">
           <div className="absolute inset-x-6 top-8 rotate-2 rounded-xl border border-gray-200 bg-white shadow-[0_30px_60px_-20px_rgba(16,24,40,0.35)] overflow-hidden transition-transform duration-500 hover:rotate-0">
             {/* fake browser bar */}
             <div className="flex items-center gap-1.5 px-3 py-2 border-b border-gray-100 bg-gray-50">

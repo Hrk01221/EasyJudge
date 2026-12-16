@@ -312,12 +312,12 @@ const AiCompanionSection = () => {
 
       <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
         {/* chat: right on desktop, below text on mobile */}
-        <div className="order-2">
+        <div className="order-2 animate-fade-in animate-delay-100">
           <ChatDemo />
         </div>
 
         {/* text */}
-        <div className="order-1">
+        <div className="order-1 animate-fade-in">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/25 bg-red-500/10 px-3 py-1 text-xs font-semibold text-red-400">
             <LuBrain size={13} /> AI Companion
           </span>
