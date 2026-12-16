@@ -6,6 +6,7 @@
 @import "@fontsource-variable/geist";
 
 @custom-variant dark (&:is(.dark *));
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
 
 @theme {
   --font-poppins: "Poppins", sans-serif;
@@ -17,7 +18,12 @@
   --color-ghost: #f6f8fa;
   --color-cloud: #f1f4f8;
   --color-mist: #e8ecf2;
+
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
+
 
 @theme inline {
   --font-heading: var(--font-sans);

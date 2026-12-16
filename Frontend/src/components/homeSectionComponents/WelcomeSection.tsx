@@ -6,7 +6,7 @@ const stats = [
 ];
 const WelcomeSection = () => {
   return (
-    <section className="container mx-auto px-6 lg:px-10 pt-30 bg-linear-to-br from-logoright/10 to-transparent">
+    <section className="container mx-auto px-6 lg:px-10 pt-30 lg:bg-linear-to-br from-logoright/10 to-transparent">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         <div className="flex flex-col gap-6 lg:gap-8 justify-center">
           {/* top blink part */}
@@ -15,7 +15,7 @@ const WelcomeSection = () => {
               <span className="absolute inline-flex w-full h-full rounded-full bg-red-500 opacity-75 animate-ping" />
               <span className="relative inline-flex w-2 h-2 rounded-full bg-red-500 shadow-[0_0_8px_2px] shadow-logoright/60" />
             </span>
-            <span className="text-red-500 font-sans font-bold text-sm tracking-widest">
+            <span className="text-red-500 font-mono font-bold text-sm tracking-widest">
               <span className="flex items-center gap-2">
                 Solve <span className="text-red-300">·</span> Compete{" "}
                 <span className="text-red-300">·</span> Climb
@@ -24,10 +24,10 @@ const WelcomeSection = () => {
           </span>
 
           <div className="flex flex-col gap-1 animate-fade-in animation-delay-100">
-            <h1 className="mt-6 text-4xl lg:text-5xl font-bold tracking-tight leading-[1.1] text-gray-900">
+            <h1 className="mt-6 text-4xl lg:text-5xl font-display font-bold tracking-tight leading-[1.1] text-gray-900">
               Think Bigger. Solve Smarter.
               <br />
-              <span className="bg-linear-to-r from-red-400 to-red-500 bg-clip-text text-transparent">
+              <span className="bg-linear-to-r text-3xl lg:text-5xl font-sans from-red-400 to-red-500 bg-clip-text text-transparent">
                 Climb the ranks!
               </span>
             </h1>
@@ -46,14 +46,14 @@ const WelcomeSection = () => {
             </button>
           </div>
 
-          <div className="flex items-center lg:gap-20 gap-8 mt-2 animate-fade-in animation-delay-300">
+          <div className="flex justify-evenly lg:justify-start items-center lg:gap-20 gap-8 mt-2 animate-fade-in animation-delay-300">
             {stats.map((s, i) => (
               <div key={s.label} className="flex items-center gap-6 sm:gap-10">
                 {i > 0 && (
                   <span className="h-10 w-px bg-linear-to-b from-transparent via-gray-500 to-transparent" />
                 )}
                 <div className="flex flex-col">
-                  <span className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
+                  <span className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">
                     {s.value}
                   </span>
                   <span className="text-xs sm:text-sm text-gray-500">

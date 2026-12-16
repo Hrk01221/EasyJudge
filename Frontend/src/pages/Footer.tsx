@@ -108,7 +108,7 @@ const contacts = [
 
 const Footer = () => {
   return (
-    <footer className="mt-10 lg:mt-20 bg-[#0A0C10] border-t border-white/6 text-white font-mono">
+    <footer className="bg-[#0A0C10] border-t border-white/6 text-white font-mono">
       <div className="container mx-auto px-6 lg:px-10 pt-10 pb-24 sm:pb-8 space-y-8">
         {/* top: brand + link columns */}
         <div className="flex flex-col lg:flex-row gap-10 lg:gap-20">
