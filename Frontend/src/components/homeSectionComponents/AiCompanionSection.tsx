@@ -9,6 +9,8 @@ import {
   LuSend,
   LuArrowRight,
   LuRotateCcw,
+  LuPause,
+  LuPlay,
 } from "react-icons/lu";
 
 /* ---------- demo content ---------- */
@@ -53,6 +55,7 @@ const ChatDemo = () => {
   const cardRef = useRef<HTMLDivElement>(null);
   const lockRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [cursor, setCursor] = useState({ x: 0, y: 0, show: false, press: false });
+  const [paused, setPaused] = useState(false);
 
   const typingIdx = revealed - 1;
   const typing = typingIdx >= 0 && chars < HINTS[typingIdx].text.length;
@@ -74,34 +77,36 @@ const ChatDemo = () => {
     return () => io.disconnect();
   }, []);
 
-  // opening sequence: question → thinking → hint 1
+  // opening sequence: question → thinking (the thinking effect then reveals hint 1)
   useEffect(() => {
-    if (!started) return;
-    const t1 = setTimeout(() => setUserShown(true), 400);
-    const t2 = setTimeout(() => setThinking(true), 1200);
-    const t3 = setTimeout(() => {
-      setThinking(false);
-      setChars(0);
-      setRevealed(1);
-    }, 1200 + THINK_MS);
-    return () => [t1, t2, t3].forEach(clearTimeout);
-  }, [started, run]);
+    if (!started || paused || revealed > 0 || thinking) return;
+    const t1 = setTimeout(() => setUserShown(true), userShown ? 0 : 400);
+    const t2 = setTimeout(() => setThinking(true), userShown ? 600 : 1200);
+    return () => [t1, t2].forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [started, run, paused, revealed, thinking]);
 
-  // typewriter for the newest hint
+  // "thinking" dots, then reveal the next hint
   useEffect(() => {
-    if (!typing) return;
-    const id = setTimeout(() => setChars((c) => c + 1), CHAR_MS);
-    return () => clearTimeout(id);
-  }, [typing, chars]);
-
-  const revealNext = () => {
-    if (typing || thinking || revealed >= HINTS.length) return;
-    setThinking(true);
-    setTimeout(() => {
+    if (!thinking || paused) return;
+    const id = setTimeout(() => {
       setThinking(false);
       setChars(0);
       setRevealed((r) => r + 1);
     }, THINK_MS);
+    return () => clearTimeout(id);
+  }, [thinking, paused]);
+
+  // typewriter for the newest hint
+  useEffect(() => {
+    if (!typing || paused) return;
+    const id = setTimeout(() => setChars((c) => c + 1), CHAR_MS);
+    return () => clearTimeout(id);
+  }, [typing, chars, paused]);
+
+  const revealNext = () => {
+    if (typing || thinking || revealed >= HINTS.length) return;
+    setThinking(true);
   };
 
   const replay = () => {
@@ -116,7 +121,7 @@ const ChatDemo = () => {
 
   // fake cursor glides to the next "Reveal" and clicks it
   useEffect(() => {
-    if (!started || typing || thinking || revealed === 0 || revealed >= HINTS.length) return;
+    if (!started || paused || typing || thinking || revealed === 0 || revealed >= HINTS.length) return;
     const btn = lockRefs.current[revealed];
     const card = cardRef.current;
     if (!btn || !card) return;
@@ -140,15 +145,15 @@ const ChatDemo = () => {
       setCursor((s) => ({ ...s, show: false, press: false }));
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [started, typing, thinking, revealed]);
+  }, [started, paused, typing, thinking, revealed]);
 
   // loop the demo
   useEffect(() => {
-    if (!done) return;
+    if (!done || paused) return;
     const t = setTimeout(replay, AUTO_REPLAY_MS);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [done]);
+  }, [done, paused]);
 
   return (
     <div ref={rootRef} className="relative">
@@ -177,7 +182,22 @@ const ChatDemo = () => {
               <div className="text-[11px] text-gray-500 font-mono">EJ-207 · Shortest Path Queries</div>
             </div>
           </div>
-          <span className="text-[11px] font-medium bg-green-500/15 text-green-400 px-2 py-0.5 rounded-full">Spoiler-free</span>
+          <div className="lg:flex items-center gap-2 hidden ">
+            <span className="text-[11px] font-medium bg-green-500/15 text-green-400 px-2 py-0.5 rounded-full">Spoiler-free</span>
+            <button
+              type="button"
+              onClick={() => setPaused((p) => !p)}
+              aria-label={paused ? "Play demo" : "Pause demo"}
+              title={paused ? "Play demo" : "Pause demo"}
+              className={`w-7 h-7 rounded-full flex items-center justify-center border transition-colors cursor-pointer ${
+                paused
+                  ? "border-red-400/50 bg-red-500/15 text-red-400"
+                  : "border-white/10 text-gray-400 hover:text-white hover:border-white/25"
+              }`}
+            >
+              {paused ? <LuPlay size={13} className="ml-0.5" /> : <LuPause size={13} />}
+            </button>
+          </div>
         </div>
 
         {/* messages */}
@@ -213,7 +233,10 @@ const ChatDemo = () => {
                   lockRefs.current[i] = el;
                 }}
                 type="button"
-                onClick={revealNext}
+                onClick={() => {
+                  setPaused(false);
+                  revealNext();
+                }}
                 disabled={!next || typing || revealed === 0}
                 className={`w-full max-w-[88%] flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border border-dashed text-left transition-all ${
                   next && cursor.press ? "scale-[0.98] bg-red-500/10" : ""
@@ -249,7 +272,10 @@ const ChatDemo = () => {
           {done && (
             <button
               type="button"
-              onClick={replay}
+              onClick={() => {
+                setPaused(false);
+                replay();
+              }}
               className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-red-400 cursor-pointer animate-[ai-in_.35s_ease-out]"
             >
               <LuRotateCcw size={12} /> Replay demo
@@ -280,7 +306,7 @@ const ChatDemo = () => {
 
 const AiCompanionSection = () => {
   return (
-    <section className="bg-[#0A0C10] py-20 lg:py-28">
+    <section className="bg-[#0A0C10] py-16 lg:py-20 mt-10 lg:mt-30">
       <div className="relative container mx-auto px-6 lg:px-10">
       <style>{`@keyframes ai-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}`}</style>
 

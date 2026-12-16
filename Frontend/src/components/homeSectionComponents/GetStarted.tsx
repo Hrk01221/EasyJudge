@@ -51,7 +51,7 @@ const levels: Level[] = [
 
 const GetStarted = () => {
   return (
-    <section className="container mx-auto px-6 lg:px-10">
+    <section className="container mx-auto px-6 lg:px-10 mt-10 lg:mt-30">
       <div className="w-full text-center font-sans flex flex-col gap-2 animate-fade-in">
         <span className="text-xs font-semibold uppercase tracking-widest text-red-500">Get started</span>
         <span className="text-2xl sm:text-3xl font-bold text-gray-900">Where are you on your journey?</span>

@@ -1,13 +1,15 @@
 import AiCompanionSection from "../components/homeSectionComponents/AiCompanionSection";
+import DuelSection from "../components/homeSectionComponents/DuelSection";
 import GetStarted from "../components/homeSectionComponents/GetStarted";
 import WelcomeSection from "../components/homeSectionComponents/WelcomeSection";
 
 const Home = () => {
   return (
-    <div className="w-full space-y-10 lg:space-y-30">
+    <div className="w-full">
       <WelcomeSection />
       <GetStarted />
       <AiCompanionSection/>
+      <DuelSection/>
     </div>
   );
 };
