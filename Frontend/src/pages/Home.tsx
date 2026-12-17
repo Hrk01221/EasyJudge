@@ -2,6 +2,7 @@ import AiCompanionSection from "../components/homeSectionComponents/AiCompanionS
 import DuelSection from "../components/homeSectionComponents/DuelSection";
 import GetStarted from "../components/homeSectionComponents/GetStarted";
 import LeaderBoardSection from "../components/homeSectionComponents/LeaderBoardSection";
+import UpcomingContestSection from "../components/homeSectionComponents/UpcomingContestSection";
 import WelcomeSection from "../components/homeSectionComponents/WelcomeSection";
 
 const Home = () => {
@@ -9,6 +10,7 @@ const Home = () => {
     <div className="w-full">
       <WelcomeSection />
       <GetStarted />
+      <UpcomingContestSection/>
       <AiCompanionSection/>
       <DuelSection/>
       <LeaderBoardSection/>

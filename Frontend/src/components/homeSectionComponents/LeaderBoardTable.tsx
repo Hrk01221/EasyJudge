@@ -24,7 +24,7 @@ const COLUMNS = [
 
 const LeaderboardTable = ({ rows, className = "max-w-3xl" }: Props) => (
   <div
-    className={`${className} mx-auto bg-white overflow-hidden sm:rounded-2xl sm:border sm:border-gray-200 animate-fade-in animation-delay-100`}
+    className={`${className} shadow-2xl mx-auto bg-white overflow-hidden sm:border sm:border-gray-200 animate-fade-in animation-delay-100`}
   >
     <div className="overflow-x-auto">
       <div className="max-h-120 overflow-y-auto">
