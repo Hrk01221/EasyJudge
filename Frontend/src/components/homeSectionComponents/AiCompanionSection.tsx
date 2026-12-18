@@ -182,8 +182,8 @@ const ChatDemo = () => {
               <div className="text-[11px] text-gray-500 font-mono">EJ-207 · Shortest Path Queries</div>
             </div>
           </div>
-          <div className="lg:flex items-center gap-2 hidden ">
-            <span className="text-[11px] font-medium bg-green-500/15 text-green-400 px-2 py-0.5 rounded-full">Spoiler-free</span>
+          <div className="flex items-center gap-2 ">
+            <span className="hidden md:flex text-[11px] font-medium bg-green-500/15 text-green-400 px-2 py-0.5 rounded-full">Spoiler-free</span>
             <button
               type="button"
               onClick={() => setPaused((p) => !p)}

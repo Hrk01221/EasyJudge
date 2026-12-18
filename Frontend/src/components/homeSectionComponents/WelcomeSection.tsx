@@ -42,7 +42,7 @@ const WelcomeSection = () => {
               Explore Problems
             </button>
             <button className="px-4 py-2 border-2 border-logoleft rounded-md text-logoleft font-bold cursor-pointer hover:bg-logoleft hover:text-white transition-all duration-300 ease-in-out">
-              Participate in contest
+              Host a contest
             </button>
           </div>
 
