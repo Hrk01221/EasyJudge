@@ -196,7 +196,7 @@ const Navbar = () => {
               </Link>
               <Link
                 to={"/sign-up"}
-                className="px-4 py-2 bg-logoright rounded-sm text-white"
+                className="px-4 py-2 bg-red-500 rounded-sm text-white"
               >
                 Sign Up
               </Link>

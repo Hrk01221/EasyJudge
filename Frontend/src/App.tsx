@@ -1,6 +1,6 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Layout from "./layout";
-import Home from "./pages/Home";
+import Home from "./pages/homePage/Home";
 import Problemset from "./pages/problemsPage/Problems";
 import Contest from "./pages/contest/Contest";
 import Leaderboard from "./pages/rankPage/LeaderBoard";
