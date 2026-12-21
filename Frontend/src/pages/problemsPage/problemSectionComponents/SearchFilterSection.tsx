@@ -79,6 +79,10 @@ const SearchFilterSection = () => {
   const clearAll = () => {
     setFilters([]);
   };
+  // placeholder
+  console.log(selectedStatus);
+  console.log(selectedSortOptions);
+
   return (
     <section className="container mx-auto px-6 lg:px-10 mt-5">
       <div className="flex flex-col gap-4 w-full lg:w-[77%]">

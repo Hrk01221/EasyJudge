@@ -901,12 +901,6 @@ const ProblemTableMobile = () => {
     <div className="lg:hidden container mx-auto px-4 lg:px-10 mt-5">
       <div className="flex flex-col border border-gray-300 rounded-sm">
         {currentProblems.map((problem, index) => {
-          const bg =
-            problem.difficulty === "Easy"
-              ? "bg-green-500"
-              : problem.difficulty === "Medium"
-                ? "bg-yellow-500"
-                : "bg-red-500";
           const color =
             problem.difficulty === "Easy"
               ? "text-green-500"
