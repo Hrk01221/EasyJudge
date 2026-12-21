@@ -84,7 +84,7 @@ const Problemset = () => {
           </div>
         </div>
       </section>
-      <div className="container mx-auto px-6 lg:px-10 mt-5">
+      <div className="lg:hidden container mx-auto px-6 lg:px-10 mt-5">
         <div className="px-4 py-4 border border-dashed rounded-lg flex justify-between items-center">
           <div className="flex items-center gap-2 text-gray-600 font-sans">
             <RiMedalLine />
