@@ -2,7 +2,6 @@ import { useState } from "react";
 import { LuSearch, LuX } from "react-icons/lu";
 import CpDropdown from "./CpDropdown";
 import CpMultiDropdown from "./CpMultiDropdown";
-import YourProgressCard from "./YourProgressCard";
 
 const difficulties = [
   {
