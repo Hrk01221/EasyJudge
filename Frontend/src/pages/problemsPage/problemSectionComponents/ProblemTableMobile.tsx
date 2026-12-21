@@ -898,7 +898,7 @@ const ProblemTableMobile = () => {
     startIndex + problemsPerPage,
   );
   return (
-    <div className="lg:hidden container mx-auto px-4 lg:px-10 mt-5">
+    <div className="lg:hidden mt-5">
       <div className="flex flex-col border border-gray-300 rounded-sm">
         {currentProblems.map((problem, index) => {
           const color =

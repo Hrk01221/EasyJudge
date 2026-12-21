@@ -901,9 +901,9 @@ const ProblemTable = () => {
 
   return (
     <div
-      className="hidden lg:block container mx-auto px-6 lg:px-10 mt-5 scroll-smooth"
+      className="hidden lg:block mt-5 scroll-smooth"
     >
-      <div className="w-[77%] rounded-xl border border-gray-300 overflow-hidden">
+      <div className="w-full rounded-xl border border-gray-300 overflow-hidden">
         <table className="w-full table-fixed text-left">
           <colgroup>
             <col className="w-[8%]" />
