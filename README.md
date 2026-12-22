@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="easyjudge-intro-poster.jpg" alt="EasyJudge" width="720" />
+<img src="/Frontend//public/easyjudge-intro-poster.jpg" alt="EasyJudge" width="720" />
 
 # EasyJudge
 
