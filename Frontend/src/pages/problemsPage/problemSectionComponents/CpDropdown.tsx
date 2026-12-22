@@ -3,6 +3,7 @@ import { LuChevronDown } from "react-icons/lu";
 
 interface CustomDropdownProps {
   title: string;
+  value: string;
   options: {
     name: string;
     value: string;
@@ -10,10 +11,20 @@ interface CustomDropdownProps {
   onSelect: (value: string) => void;
 }
 
-const CpDropdown = ({ title, options, onSelect }: CustomDropdownProps) => {
+const CpDropdown = ({
+  title,
+  value,
+  options,
+  onSelect,
+}: CustomDropdownProps) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [selected, setSelected] = useState(title);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // the first option is the default, so show the title for it
+  const label =
+    value === options[0]?.value
+      ? title
+      : (options.find((item) => item.value === value)?.name ?? title);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -38,7 +49,7 @@ const CpDropdown = ({ title, options, onSelect }: CustomDropdownProps) => {
         onClick={() => setIsOpen(!isOpen)}
         className="w-full min-w-0 text-sm flex items-center justify-between gap-2 border border-gray-300 rounded-lg px-3 py-2 cursor-pointer"
       >
-        <span className="truncate">{selected}</span>
+        <span className="truncate">{label}</span>
         <LuChevronDown
           className={`shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}
         />
@@ -50,7 +61,6 @@ const CpDropdown = ({ title, options, onSelect }: CustomDropdownProps) => {
             <button
               key={item.value}
               onClick={() => {
-                setSelected(item.name);
                 onSelect(item.value);
                 setIsOpen(false);
               }}

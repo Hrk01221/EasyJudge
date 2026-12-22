@@ -1,37 +1,22 @@
-import { useState } from "react";
+import type { SetStateAction } from "react";
 import { LuSearch, LuX } from "react-icons/lu";
 import CpDropdown from "./CpDropdown";
 import CpMultiDropdown from "./CpMultiDropdown";
+import { useProblems, type ProblemFilters } from "../../../context/ProblemContext";
 
 const difficulties = [
-  {
-    id: 1,
-    name: "All",
-    bg: "none",
-  },
-  {
-    id: 2,
-    name: "Easy",
-    bg: "bg-green-500",
-  },
-  {
-    id: 3,
-    name: "Medium",
-    bg: "bg-orange-500",
-  },
-  {
-    id: 4,
-    name: "Hard",
-    bg: "bg-red-500",
-  },
+  { id: 1, name: "All", value: "Any", bg: "none" },
+  { id: 2, name: "Easy", value: "Easy", bg: "bg-green-500" },
+  { id: 3, name: "Medium", value: "Medium", bg: "bg-orange-500" },
+  { id: 4, name: "Hard", value: "Hard", bg: "bg-red-500" },
 ];
 const status = [
-  { name: "Any", value: "any" },
-  { name: "Accepted", value: "accepted" },
-  { name: "Tried", value: "tried" },
-  { name: "Not Tried", value: "not-tried" },
+  { name: "Any", value: "Any" },
+  { name: "Accepted", value: "Accepted" },
+  { name: "Tried", value: "Tried" },
+  { name: "Not Tried", value: "Not-Tried" },
 ];
-const tags = [
+export const tags = [
   { name: "Any", value: "any" },
   { name: "Implementation", value: "implementation" },
   { name: "Math", value: "math" },
@@ -42,7 +27,7 @@ const tags = [
   { name: "Binary Search", value: "binary-search" },
   { name: "Two Pointers", value: "two-pointers" },
   { name: "Strings", value: "strings" },
-  { name: "Dynamic Programming", value: "dp" },
+  { name: "Dynamic Programming", value: "dynamic-programming" },
   { name: "Graphs", value: "graphs" },
   { name: "Trees", value: "trees" },
   { name: "DFS and BFS", value: "dfs-and-bfs" },
@@ -66,39 +51,40 @@ const sortOptions = [
 ];
 
 const SearchFilterSection = () => {
-  const [search, setSearch] = useState("");
-  const [filters, setFilters] = useState<string[]>([]);
-  const [selectedDifficulty, setSelectedDifficulty] = useState(1);
-  const [selectedStatus, setSelectedStatus] = useState("any");
-  const [selectedSortOptions, setSelectedSortOptions] = useState("default");
+  const { filters, setFilters } = useProblems();
 
-  const removeTag = (tag: string) => {
-    setFilters((prev) => prev.filter((t) => t !== tag));
-  };
+  // updates one field and keeps the others
+  const update = <K extends keyof ProblemFilters>(
+    key: K,
+    value: ProblemFilters[K],
+  ) => setFilters((prev) => ({ ...prev, [key]: value }));
 
-  const clearAll = () => {
-    setFilters([]);
-  };
-  // placeholder
-  console.log(selectedStatus);
-  console.log(selectedSortOptions);
+  // accepts an array or an updater function, like a useState setter
+  const setTags = (action: SetStateAction<string[]>) =>
+    setFilters((prev) => {
+      const next = typeof action === "function" ? action(prev.tags) : action;
+      // picking "Any" clears the tag selection
+      return { ...prev, tags: next.includes("any") ? [] : next };
+    });
+
+  const removeTag = (tag: string) =>
+    setTags((prev) => prev.filter((t) => t !== tag));
 
   return (
     <div className="flex flex-col gap-4 w-full mt-5">
-
       <div className="flex flex-col lg:flex-row gap-4">
         <div className="w-80 relative text-gray-700 text-sm">
           <input
             type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            value={filters.search}
+            onChange={(e) => update("search", e.target.value)}
             placeholder="Search by title,ID or tag"
             className="bg-transparent px-8 py-2 border w-full border-gray-300 rounded-lg "
           />
           <LuSearch className="absolute left-2 top-1/2 -translate-y-1/2" />
-          {search != "" && (
+          {filters.search !== "" && (
             <LuX
-              onClick={() => setSearch("")}
+              onClick={() => update("search", "")}
               className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer"
             />
           )}
@@ -107,9 +93,11 @@ const SearchFilterSection = () => {
           <div className="flex gap-4 items-center">
             {difficulties.map((item, ind) => (
               <div
-                onClick={() => setSelectedDifficulty(item.id)}
+                onClick={() =>
+                  update("difficulty", item.value as ProblemFilters["difficulty"])
+                }
                 key={item.id}
-                className={`flex items-center gap-2 text-sm font-semibold ${selectedDifficulty == item.id ? "bg-black text-white rounded-sm" : "bg-white text-black/80 rounded-sm"} px-2 py-2 cursor-pointer`}
+                className={`flex items-center gap-2 text-sm font-semibold ${filters.difficulty === item.value ? "bg-black text-white rounded-sm" : "bg-white text-black/80 rounded-sm"} px-2 py-2 cursor-pointer`}
               >
                 {ind > 0 && (
                   <div className={`w-2 h-2 ${item.bg} rounded-full`} />
@@ -121,30 +109,36 @@ const SearchFilterSection = () => {
         </div>
         <CpDropdown
           title="Status"
+          value={filters.status}
           options={status}
-          onSelect={(value) => setSelectedStatus(value)}
+          onSelect={(value) =>
+            update("status", value as ProblemFilters["status"])
+          }
         />
         <CpMultiDropdown
           title="Tags"
           options={tags}
-          selected={filters}
-          onSelect={setFilters}
+          selected={filters.tags}
+          onSelect={setTags}
         />
         <CpDropdown
           title="Sort By"
+          value={filters.sortBy}
           options={sortOptions}
-          onSelect={(value) => setSelectedSortOptions(value)}
+          onSelect={(value) =>
+            update("sortBy", value as ProblemFilters["sortBy"])
+          }
         />
       </div>
       <div className="text-sm flex gap-2 text-gray-600 items-center flex-wrap w-full lg:w-[75%]">
         <span className="px-2 py-1 border border-white">Filters : </span>
-        {filters.length == 0 && (
+        {filters.tags.length === 0 && (
           <span className="text-gray-400">Nothing selected!</span>
         )}
-        {filters.map((filter, ind) => (
-          <div key={ind} className={`flex items-center`}>
+        {filters.tags.map((filter) => (
+          <div key={filter} className={`flex items-center`}>
             <div className="animate-pop-in px-2 py-1 border border-gray-300 rounded-xl flex gap-1 items-center cursor-pointer">
-              {filter}
+              {tags.find((t) => t.value === filter)?.name ?? filter}
               <LuX
                 onClick={() => removeTag(filter)}
                 className="cursor-pointer"
@@ -152,9 +146,9 @@ const SearchFilterSection = () => {
             </div>
           </div>
         ))}
-        {filters.length > 0 && (
+        {filters.tags.length > 0 && (
           <span
-            onClick={() => clearAll()}
+            onClick={() => setTags([])}
             className="text-red-500 font-semibold px-2 py-1 border border-white cursor-pointer animate-pop-in"
           >
             clear all

@@ -18,10 +18,10 @@ const CpMultiDropdown = ({ title, options, selected, onSelect }: Props) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const toggleOption = (value: string) => {
+    if(value=="any")setIsOpen(false);
     const updated = selected.includes(value)
       ? selected.filter((item) => item !== value)
       : [...selected, value];
-
     onSelect(updated);
   };
 
