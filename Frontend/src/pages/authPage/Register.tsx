@@ -1,10 +1,11 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Editor from "@monaco-editor/react";
 import { FcGoogle } from "react-icons/fc";
 import { FaGithub, FaEye, FaEyeSlash } from "react-icons/fa";
 import { register } from "../../api/auth";
-import OtpModal from "./OtpModel";
+import { Check, Loader2 } from "lucide-react";
+import OtpModal from "./authPageComponents/OtpModel";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api/v1";
 
@@ -21,23 +22,13 @@ int main() {
 
 const USERNAME_RE = /^[a-zA-Z0-9_]{3,20}$/;
 
-// 0–4 score: length, mixed case, digit, symbol
-const passwordScore = (pw: string) => {
-  if (!pw) return 0;
-  let score = 0;
-  if (pw.length >= 8) score++;
-  if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score++;
-  if (/\d/.test(pw)) score++;
-  if (/[^a-zA-Z0-9]/.test(pw)) score++;
-  return score;
-};
-
-const STRENGTH = [
-  { label: "Too weak", bar: "bg-red-500", text: "text-red-500" },
-  { label: "Weak", bar: "bg-red-500", text: "text-red-500" },
-  { label: "Fair", bar: "bg-orange-400", text: "text-orange-500" },
-  { label: "Good", bar: "bg-yellow-400", text: "text-yellow-600" },
-  { label: "Strong", bar: "bg-green-500", text: "text-green-600" },
+const PASSWORD_RULES = [
+  { label: "At least 8 characters", test: (pw: string) => pw.length >= 8 },
+  { label: "1 uppercase letter", test: (pw: string) => /[A-Z]/.test(pw) },
+  {
+    label: "1 special character",
+    test: (pw: string) => /[^a-zA-Z0-9]/.test(pw),
+  },
 ];
 
 const inputCls =
@@ -50,7 +41,6 @@ const Register = () => {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [agree, setAgree] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -59,7 +49,7 @@ const Register = () => {
     expiresAt: string;
   } | null>(null);
 
-  const score = useMemo(() => passwordScore(password), [password]);
+  const missing = PASSWORD_RULES.filter((r) => !r.test(password));
   const usernameInvalid = username.length > 0 && !USERNAME_RE.test(username);
   const mismatch = confirm.length > 0 && confirm !== password;
 
@@ -79,12 +69,11 @@ const Register = () => {
 
     if (!USERNAME_RE.test(username))
       return setError("Username must be 3–20 letters, digits or _");
-    if (password.length < 8)
-      return setError("Password must be at least 8 characters");
-    if (!/[A-Z]/.test(password) || !/[^a-zA-Z0-9]/.test(password))
-      return setError("Add 1 uppercase letter and 1 special character");
+    if (missing.length)
+      return setError(
+        `Password needs: ${missing.map((r) => r.label.toLowerCase()).join(", ")}`,
+      );
     if (password !== confirm) return setError("Passwords don't match");
-    if (!agree) return setError("Please accept the terms to continue");
 
     setLoading(true);
     try {
@@ -255,7 +244,7 @@ const Register = () => {
                 />
               </div>
 
-              {/* password + strength */}
+              {/* password + requirements */}
               <div>
                 <div className="flex items-center gap-1">
                   <label
@@ -274,7 +263,7 @@ const Register = () => {
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Min. 8 characters, 1 uppercase & 1 special character."
+                    placeholder="Create a password"
                     className={`${inputCls} pr-10`}
                   />
                   <button
@@ -288,25 +277,31 @@ const Register = () => {
                     {showPassword ? <FaEyeSlash /> : <FaEye />}
                   </button>
                 </div>
-                {password && (
-                  <div className="mt-2 flex items-center gap-2">
-                    <div className="flex-1 grid grid-cols-4 gap-1">
-                      {[1, 2, 3, 4].map((i) => (
-                        <div
-                          key={i}
-                          className={`h-1 rounded-full transition-colors ${
-                            i <= score ? STRENGTH[score].bar : "bg-gray-200"
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <span
-                      className={`text-[11px] font-medium w-14 text-right ${STRENGTH[score].text}`}
-                    >
-                      {STRENGTH[score].label}
-                    </span>
-                  </div>
-                )}
+                <ul className="mt-2 space-y-1">
+                  {PASSWORD_RULES.map((rule) => {
+                    const met = rule.test(password);
+                    return (
+                      <li
+                        key={rule.label}
+                        className={`flex items-center gap-2 text-[12px] transition-colors ${
+                          met ? "text-gray-800" : "text-gray-400"
+                        }`}
+                      >
+                        <span className="flex w-3 justify-center">
+                          {met ? (
+                            <Check size={12} className="text-green-600" />
+                          ) : (
+                            <span className="h-1.5 w-1.5 rounded-full bg-gray-300" />
+                          )}
+                        </span>
+                        {rule.label}
+                        <span className="sr-only">
+                          {met ? "(met)" : "(missing)"}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
 
               {/* confirm */}
@@ -337,28 +332,6 @@ const Register = () => {
                 )}
               </div>
 
-              <label className="mt-5 flex items-center gap-2 text-sm text-gray-600 select-none cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={agree}
-                  onChange={(e) => setAgree(e.target.checked)}
-                  className="accent-logoright mt-1"
-                />
-                <span>
-                  I agree to the{" "}
-                  <Link to="/terms" className="text-logoright hover:underline">
-                    Terms
-                  </Link>{" "}
-                  and{" "}
-                  <Link
-                    to="/privacy"
-                    className="text-logoright hover:underline"
-                  >
-                    Privacy Policy
-                  </Link>
-                </span>
-              </label>
-
               <p
                 role="alert"
                 className="min-h-4.5 text-right text-[12px] text-red-600"
@@ -369,8 +342,9 @@ const Register = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="mt-5 w-full rounded-lg bg-red-500 cursor-pointer py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition"
+                className="mt-5 w-full rounded-lg bg-red-500 cursor-pointer py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
               >
+                {loading && <Loader2 size={18} className="animate-spin" />}
                 {loading ? "Creating account…" : "Create account"}
               </button>
             </form>

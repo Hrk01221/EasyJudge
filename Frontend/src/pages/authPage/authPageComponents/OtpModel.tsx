@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { verifyOtp } from "../../api/auth";
+import { verifyOtp } from "../../../api/auth";
 
 const OTP_LENGTH = 6;
 

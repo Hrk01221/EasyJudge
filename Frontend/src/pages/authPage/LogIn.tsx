@@ -5,6 +5,7 @@ import { FcGoogle } from "react-icons/fc";
 import { FaGithub, FaEye, FaEyeSlash } from "react-icons/fa";
 import { login } from "../../api/auth";
 import { useAuth } from "../../context/AuthContext";
+import { Loader2 } from "lucide-react";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api/v1";
 
@@ -225,7 +226,7 @@ const Login = () => {
 
               <p
                 role="alert"
-                className="min-h-[18px] text-right text-[12px] text-red-600"
+                className="min-h-4.5 text-right text-[12px] text-red-600"
               >
                 {error && `*${error}`}
               </p>
@@ -233,9 +234,11 @@ const Login = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-lg bg-red-500 cursor-pointer py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition"
+                className="w-full rounded-lg bg-red-500 cursor-pointer py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
               >
-                {loading ? "Signing in…" : "Sign in"}
+                {loading && <Loader2 size={18} className="animate-spin" />}
+
+                {loading ? "Signing in..." : "Sign in"}
               </button>
             </form>
 

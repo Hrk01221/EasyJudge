@@ -15,9 +15,9 @@ import TestGenerator from "./pages/testgeneratorPage/TestGenerator";
 import LogIn from "./pages/authPage/LogIn";
 import Register from "./pages/authPage/Register";
 import Profile from "./pages/profilePage/Profile";
-import ForgotPassword from "./pages/authPage/ForgotPassword";
-import ResetPassword from "./pages/authPage/ResetPassword";
-import ChangePassword from "./pages/authPage/ChangePassword";
+import ForgotPassword from "./pages/authPage/authPageSecurity/ForgotPassword";
+import ResetPassword from "./pages/authPage/authPageSecurity/ResetPassword";
+import ChangePassword from "./pages/authPage/authPageSecurity/ChangePassword";
 
 const router = createBrowserRouter([
   {
@@ -51,7 +51,7 @@ const router = createBrowserRouter([
         children: [
           { path: "/gen-tc", element: <TestGenerator /> },
           { path: "/profile", element: <Profile /> },
-          { path: "/change-password", element: <ChangePassword /> }
+          { path: "/change-password", element: <ChangePassword /> },
         ],
       },
     ],
