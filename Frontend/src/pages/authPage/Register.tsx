@@ -3,8 +3,10 @@ import { Link, useNavigate } from "react-router-dom";
 import Editor from "@monaco-editor/react";
 import { FcGoogle } from "react-icons/fc";
 import { FaGithub, FaEye, FaEyeSlash } from "react-icons/fa";
+import { register } from "../../api/auth";
+import OtpModal from "./OtpModel";
 
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api/v1";
 
 const SIGNUP_CODE = `// Day 1 at EasyJudge
 // Every legend starts with 0 solved.
@@ -52,6 +54,11 @@ const Register = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [pending, setPending] = useState<{
+    email: string;
+    expiresAt: string;
+  } | null>(null);
+
   const score = useMemo(() => passwordScore(password), [password]);
   const usernameInvalid = username.length > 0 && !USERNAME_RE.test(username);
   const mismatch = confirm.length > 0 && confirm !== password;
@@ -59,6 +66,11 @@ const Register = () => {
   // OAuth sign-up is the same flow as OAuth login: backend creates the user on first callback
   const oauthLogin = (provider: "google" | "github") => {
     window.location.href = `${API_URL}/auth/${provider}/login`;
+  };
+
+  const sendOtp = async () => {
+    const res = await register({ username, email, password });
+    setPending({ email: res.email, expiresAt: res.expires_at }); // opens the popup
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -69,26 +81,14 @@ const Register = () => {
       return setError("Username must be 3–20 letters, digits or _");
     if (password.length < 8)
       return setError("Password must be at least 8 characters");
+    if (!/[A-Z]/.test(password) || !/[^a-zA-Z0-9]/.test(password))
+      return setError("Add 1 uppercase letter and 1 special character");
     if (password !== confirm) return setError("Passwords don't match");
     if (!agree) return setError("Please accept the terms to continue");
 
     setLoading(true);
     try {
-      const res = await fetch(`${API_URL}/auth/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, email, password }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.detail ?? "Sign up failed");
-
-      // If the backend logs the user in right away, keep the token; otherwise go to sign-in
-      if (data.access_token) {
-        localStorage.setItem("token", data.access_token);
-        navigate("/problems");
-      } else {
-        navigate("/sign-in");
-      }
+      await sendOtp();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
@@ -359,11 +359,12 @@ const Register = () => {
                 </span>
               </label>
 
-              {error && (
-                <div className="text-[12px] text-red-600 flex justify-end">
-                  *{error}
-                </div>
-              )}
+              <p
+                role="alert"
+                className="min-h-4.5 text-right text-[12px] text-red-600"
+              >
+                {error && `*${error}`}
+              </p>
 
               <button
                 type="submit"
@@ -415,6 +416,15 @@ const Register = () => {
           </div>
         </div>
       </div>
+      {pending && (
+        <OtpModal
+          email={pending.email}
+          expiresAt={pending.expiresAt}
+          onClose={() => setPending(null)}
+          onVerified={() => navigate("/sign-in")}
+          onResend={sendOtp}
+        />
+      )}
     </div>
   );
 };

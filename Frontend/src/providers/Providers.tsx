@@ -1,7 +1,12 @@
+import AuthProvider from "./AuthProvider";
 import { ProblemProvider } from "./ProblemProvider";
 
 const Providers = ({ children }: { children: React.ReactNode }) => {
-  return <ProblemProvider>{children}</ProblemProvider>;
+  return (
+    <AuthProvider>
+      <ProblemProvider>{children}</ProblemProvider>;
+    </AuthProvider>
+  );
 };
 
 export default Providers;

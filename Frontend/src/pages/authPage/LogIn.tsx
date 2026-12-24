@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import Editor from "@monaco-editor/react";
 import { FcGoogle } from "react-icons/fc";
 import { FaGithub, FaEye, FaEyeSlash } from "react-icons/fa";
+import { login } from "../../api/auth";
+import { useAuth } from "../../context/AuthContext";
 
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api/v1";
 
 const WELCOME_CODE = `
 // Welcome to EasyJudge!
@@ -18,10 +20,11 @@ int main() {
 
 const Login = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { refreshUser } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [remember, setRemember] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,18 +38,9 @@ const Login = () => {
     setError(null);
     setLoading(true);
     try {
-      // FastAPI's OAuth2PasswordRequestForm expects form-urlencoded "username" + "password"
-      const res = await fetch(`${API_URL}/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ username: email, password }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.detail ?? "Login failed");
-
-      const storage = remember ? localStorage : sessionStorage;
-      storage.setItem("token", data.access_token);
-      navigate("/problems");
+      await login(email, password); // cookies are set by the backend
+      await refreshUser(); // loads the user into the auth context
+      navigate(location.state?.from ?? "/profile", { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
@@ -200,7 +194,7 @@ const Login = () => {
                   </div>
                   <Link
                     to="/forgot-password"
-                    className="text-xs text-logoright hover:underline"
+                    className="text-xs text-red-500 hover:underline"
                   >
                     Forgot password?
                   </Link>
@@ -229,21 +223,12 @@ const Login = () => {
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 text-sm text-gray-600 select-none cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={remember}
-                  onChange={(e) => setRemember(e.target.checked)}
-                  className="accent-logoright cursor-pointer"
-                />
-                Remember me
-              </label>
-
-              {error && (
-                <div className="text-[12px] text-red-600 flex justify-end">
-                  *{error}
-                </div>
-              )}
+              <p
+                role="alert"
+                className="min-h-[18px] text-right text-[12px] text-red-600"
+              >
+                {error && `*${error}`}
+              </p>
 
               <button
                 type="submit"

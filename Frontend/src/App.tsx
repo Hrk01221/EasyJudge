@@ -1,5 +1,7 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Layout from "./layout";
+import ProtectedRoute from "./routes/ProtectedRoute";
+import GuestRoute from "./routes/GuestRoute";
 import Home from "./pages/homePage/Home";
 import Problemset from "./pages/problemsPage/Problems";
 import Contest from "./pages/contest/Contest";
@@ -12,63 +14,55 @@ import AiCompanion from "./pages/aiPage/AiCompanion";
 import TestGenerator from "./pages/testgeneratorPage/TestGenerator";
 import LogIn from "./pages/authPage/LogIn";
 import Register from "./pages/authPage/Register";
+import Profile from "./pages/profilePage/Profile";
+import ForgotPassword from "./pages/authPage/ForgotPassword";
+import ResetPassword from "./pages/authPage/ResetPassword";
+import ChangePassword from "./pages/authPage/ChangePassword";
 
 const router = createBrowserRouter([
   {
     path: "/",
     element: <Layout />,
     children: [
+      // public
+      { index: true, element: <Home /> },
+      { path: "/problemset", element: <Problemset /> },
+      { path: "/contest", element: <Contest /> },
+      { path: "/rank", element: <Leaderboard /> },
+      { path: "/blogs", element: <Blogs /> },
+      { path: "/dual", element: <Dual /> },
+      { path: "/learn", element: <Learn /> },
+      { path: "/compiler", element: <Compiler /> },
+      { path: "/reset-password", element: <ResetPassword /> },
+
+      // only when signed out
       {
-        index: true,
-        element: <Home />,
+        element: <GuestRoute />,
+        children: [
+          { path: "/sign-in", element: <LogIn /> },
+          { path: "/sign-up", element: <Register /> },
+          { path: "/forgot-password", element: <ForgotPassword /> },
+        ],
       },
+
+      // only when signed in
       {
-        path: "/problemset",
-        element: <Problemset />,
-      },
-      {
-        path: "/contest",
-        element: <Contest />,
-      },
-      {
-        path: "/rank",
-        element: <Leaderboard />,
-      },
-      {
-        path: "/blogs",
-        element: <Blogs />,
-      },
-      {
-        path: "/dual",
-        element: <Dual />,
-      },
-      {
-        path: "/learn",
-        element: <Learn />,
-      },
-      {
-        path: "/compiler",
-        element: <Compiler />,
-      },
-      {
-        path: "/gen-tc",
-        element: <TestGenerator />,
-      },
-      {
-        path: "/sign-in",
-        element: <LogIn />,
-      },
-      {
-        path: "/sign-up",
-        element: <Register />,
+        element: <ProtectedRoute />,
+        children: [
+          { path: "/gen-tc", element: <TestGenerator /> },
+          { path: "/profile", element: <Profile /> },
+          { path: "/change-password", element: <ChangePassword /> }
+        ],
       },
     ],
   },
+  // signed in, without the navbar and footer
   {
-    path: "/ai",
-    element: <AiCompanion />,
+    element: <ProtectedRoute />,
+    children: [{ path: "/ai", element: <AiCompanion /> }],
   },
 ]);
+
 function App() {
   return <RouterProvider router={router} />;
 }
