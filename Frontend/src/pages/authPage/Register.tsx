@@ -194,8 +194,6 @@ const Register = () => {
             </span>
           </div>
 
-          <div className="lg:hidden bg-linear-to-r from-logoleft/20 via-logoleft/10 to-logoleft/5 w-full h-px"></div>
-
           <div className="w-full max-w-sm">
             <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
               {/* username */}

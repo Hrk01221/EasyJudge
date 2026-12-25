@@ -148,7 +148,8 @@ const Login = () => {
         </div>
 
         {/* right */}
-        <div className="bg-linear-to-br from-white to-logoright/10 flex flex-col items-center justify-between p-8 overflow-y-auto">
+        <div className="bg-linear-to-br from-white to-logoright/10 flex flex-col items-center justify-center p-8 overflow-y-auto">
+
           <div className="flex flex-col gap-2 justify-center items-center">
             <h1 className="text-2xl font-sans font-bold">Sign in</h1>
             <span className="text-[12px] text-gray-500 italic">
@@ -156,9 +157,7 @@ const Login = () => {
             </span>
           </div>
 
-          <div className="lg:hidden bg-linear-to-r from-logoleft/20 via-logoleft/10 to-logoleft/5 w-full h-px"></div>
-
-          <div className="w-full max-w-sm">
+          <div className="w-full max-w-sm mt-8  lg:mt-16">
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <div className="flex items-center gap-1">
@@ -281,6 +280,7 @@ const Login = () => {
               </Link>
             </div>
           </div>
+
         </div>
       </div>
     </div>

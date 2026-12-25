@@ -6,7 +6,7 @@ const stats = [
 ];
 const WelcomeSection = () => {
   return (
-    <section className="container mx-auto px-6 lg:px-10 pt-30 lg:bg-linear-to-br from-logoright/10 to-transparent">
+    <div className="container mx-auto px-6 lg:px-10 pt-30">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         <div className="flex flex-col gap-6 lg:gap-8 justify-center">
           {/* top blink part */}
@@ -46,7 +46,7 @@ const WelcomeSection = () => {
             </button>
           </div>
 
-          <div className="flex justify-evenly lg:justify-start items-center lg:gap-20 gap-8 mt-2 animate-fade-in animation-delay-300">
+          <div className="flex justify-evenly lg:justify-start items-center lg:gap-20 gap-8 mt-2 animate-fade-in animation-delay-300 mb-4">
             {stats.map((s, i) => (
               <div key={s.label} className="flex items-center gap-6 sm:gap-10">
                 {i > 0 && (
@@ -70,7 +70,7 @@ const WelcomeSection = () => {
           <HeroCards />
         </div>
       </div>
-    </section>
+    </div>
   );
 };
 
