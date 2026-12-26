@@ -68,9 +68,23 @@ export const ProblemProvider = ({ children }: { children: ReactNode }) => {
 
   const clearFilters = () => setFilters(initialFilters);
 
+  const difficultyCounts = useMemo(() => {
+    return problems.reduce(
+      (counts, problem) => {
+        const difficulty = problem.difficulty.toLowerCase() as
+          | "easy"
+          | "medium"
+          | "hard";
+        counts[difficulty]++;
+        return counts;
+      },
+      { easy: 0, medium: 0, hard: 0 },
+    );
+  }, []);
+
   return (
     <ProblemContext.Provider
-      value={{ problems, filteredProblems, filters, setFilters, clearFilters }}
+      value={{ problems, difficultyCounts, filteredProblems, filters, setFilters, clearFilters }}
     >
       {children}
     </ProblemContext.Provider>

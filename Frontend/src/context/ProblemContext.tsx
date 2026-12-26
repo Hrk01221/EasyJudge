@@ -33,13 +33,18 @@ export interface ProblemFilters {
   tags: string[];
   sortBy: SortOption;
 }
-
+export interface DifficultyCounts {
+  easy: number;
+  medium: number;
+  hard: number;
+}
 export interface ProblemContextType {
   problems: Problem[];
   filteredProblems: Problem[];
   filters: ProblemFilters;
   setFilters: React.Dispatch<React.SetStateAction<ProblemFilters>>;
   clearFilters: () => void;
+  difficultyCounts: DifficultyCounts;
 }
 
 const ProblemContext = createContext<ProblemContextType | null>(null);

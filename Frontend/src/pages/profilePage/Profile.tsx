@@ -1,76 +1,90 @@
-import UserRank from "../../constants/UserRank";
+import { Flame, Sword, Target, Trophy, type LucideIcon } from "lucide-react";
+import UserInfo from "./profileSectionComponents/UserInfo";
+import UserSectionProfile from "./profileSectionComponents/UserSectionProfile";
 
+export interface Achievement {
+  id: string;
+  name: string;
+  description: string;
+  icon: LucideIcon;
+  unlocked_at: string;
+}
 export interface User {
   username: string;
   rating: number;
-  rank:
-    | "Omniscient"
-    | "Coder"
-    | "Debugger"
-    | "Solver"
-    | "Strategist"
-    | "Architect"
-    | "Virtuoso"
-    | "Overlord"
-    | "Grandmaster"
-    | "Singularity";
+  max_rating : number;
+  best_rank: number;
+  streak : number;
+  best_streak: number;
   full_name: string;
   institution: string;
   location: string;
   created_at: string;
   description: string;
+  contests: number;
+  solved: number;
+  submits: number;
+  achievements: Achievement[];
+  solved_by_difficulty: number[];
 }
 
 const user: User = {
-  username: "hrk",
+  username: "hrk01221",
   rating: 1599,
-  rank: "Debugger",
+  max_rating: 1800,
+  best_rank: 88,
+  streak : 5,
+  best_streak : 21,
   full_name: "Hridoy Nandi",
   institution: "AUST",
-  location: "Dhaka",
+  location: "Bangladesh",
   created_at: "2026-12-24T10:00:13.703852Z",
   description: "Make the world beautiful and lively :)",
+  contests: 14,
+  solved: 33,
+  submits: 186,
+  achievements: [
+    {
+      id: "first-solve",
+      name: "First Blood",
+      description: "Solved your first problem.",
+      icon: Trophy,
+      unlocked_at: "2026-12-20T10:00:00Z",
+    },
+    {
+      id: "problem-50",
+      name: "Getting Started",
+      description: "Solved 50 problems.",
+      icon: Target,
+      unlocked_at: "2026-12-22T12:00:00Z",
+    },
+    {
+      id: "contest-10",
+      name: "Regular Competitor",
+      description: "Participated in 10 contests.",
+      icon: Sword,
+      unlocked_at: "2026-12-24T10:00:00Z",
+    },
+    {
+      id: "streak-7",
+      name: "Week Warrior",
+      description: "Maintained a 7-day solving streak.",
+      icon: Flame,
+      unlocked_at: "2026-12-24T15:00:00Z",
+    },
+  ],
+  solved_by_difficulty: [10,12,11],
 };
+export interface UserInfoProps {
+  user: User;
+}
 
 const Profile = () => {
-  const first_letter = user.username[0];
-  const joinedDate = new Date(user.created_at);
-  const formattedDate = joinedDate.toLocaleDateString("en-US", {
-    month: "long",
-    year: "numeric",
-  });
-  const rank = user.rank;
   return (
-    <div className="container mx-auto px-6 lg:px-10 pt-30">
-      <div className="border border-gray-300 px-4 py-4 rounded-lg shadow-sm shadow-black/10">
-        <div className="flex justify-between">
-          <div className="flex items-center gap-6">
-            {/* logo */}
-            <span className="w-20 h-20 flex items-center justify-center bg-black/90 text-white rounded-full text-3xl font-semibold capitalize font-display">
-              {first_letter}
-            </span>
-            {/* user info */}
-            <div className="flex flex-col gap-1">
-              <UserRank username={user.username} rank={rank} />
-              <div className="flex items-center text-gray-500 text-sm gap-2">
-                {user.full_name && <span>{user.full_name}</span>}·
-                {user.institution && <span>{user.institution}</span>}·
-                {user.location && <span>{user.location}</span>}·
-                <span>joined {formattedDate}</span>
-              </div>
-              {user.description && <span className="text-sm">{user.description}</span>}
-            </div>
-          </div>
-          <div className="flex items-center text-sm text-gray-600 gap-4">
-            <button className="border border-gray-300 px-4 py-2 rounded-lg cursor-pointer">
-              Edit Profile
-            </button>
-            <button className="text-white cursor-pointer bg-red-500 px-4 py-2 rounded-lg">Contests</button>
-          </div>
-        </div>
-        <div className="border-t border-gray-300 mt-2">
-          
-        </div>
+    <div className="container mx-auto px-6 lg:px-10 pt-20">
+      <div className="w-full flex gap-8">
+        <UserInfo user={user}/>
+        <UserSectionProfile user={user}/>
       </div>
     </div>
   );
