@@ -1,17 +1,27 @@
+import { useEffect, useRef } from "react";
+
 type Day = { date: string; count: number };
 
 const color = (n: number) =>
   n === 0
     ? "bg-gray-100"
     : n < 3
-      ? "bg-red-200"
+      ? "bg-orange-200"
       : n < 6
-        ? "bg-red-400"
+        ? "bg-orange-400"
         : n < 10
-          ? "bg-red-600"
-          : "bg-red-800";
+          ? "bg-orange-600"
+          : "bg-orange-800";
 
 const Heatmap = ({ data }: { data: Day[] }) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // start scrolled to the latest week
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, []);
+
   const counts = new Map(data.map((d) => [d.date, d.count]));
 
   const today = new Date(
@@ -30,20 +40,19 @@ const Heatmap = ({ data }: { data: Day[] }) => {
   const total = days.reduce((sum, d) => sum + d.count, 0);
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white px-4 py-4">
-      <div className="flex justify-between items-center">
+    <div className="w-full min-w-0 rounded-lg border border-gray-200 bg-white p-3 sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-1">
         <p className="text-sm font-bold">Activity</p>
-        <p className="mb-3 text-xs text-gray-500">
-          {total} submissions in the last year
-        </p>
+        <p className="text-xs text-gray-500">{total} submissions in the last year</p>
       </div>
-      <div className="overflow-x-auto flex items-center justify-center mt-4">
-        <div className="grid w-max grid-flow-col grid-rows-7 gap-1">
+
+      <div ref={scrollRef} className="mt-4 overflow-x-auto pb-2">
+        <div className="mx-auto grid w-max grid-flow-col grid-rows-7 gap-0.75 sm:gap-1">
           {days.map((d) => (
             <div
               key={d.date}
               title={`${d.date}: ${d.count} submissions`}
-              className={`h-3 w-3 rounded-xs ${color(d.count)}`}
+              className={`h-2.5 w-2.5 rounded-xs sm:h-3 sm:w-3 ${color(d.count)}`}
             />
           ))}
         </div>

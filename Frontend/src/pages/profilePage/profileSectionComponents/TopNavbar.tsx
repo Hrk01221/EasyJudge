@@ -7,7 +7,7 @@ const navs = ["Overview", "Submission", "Contests", "Duels"];
 const TopNavbar = ({ active, setActive }: props) => {
   return (
     <div className="w-full">
-      <div className="flex justify-between text-sm text-gray-800 border-b border-gray-300 pt-2">
+      <div className="flex flex-wrap justify-between text-sm text-gray-800 border-b border-gray-300 pt-2">
         <div className="flex gap-8">
           {navs.map((nav, ind) => {
             return (
@@ -21,7 +21,7 @@ const TopNavbar = ({ active, setActive }: props) => {
             );
           })}
         </div>
-        <div className="h-8 cursor-pointer hover:text-black">Edit profile</div>
+        <div className="mt-4 lg:mt-0 h-8 cursor-pointer hover:text-black">Edit profile</div>
       </div>
     </div>
   );

@@ -82,7 +82,7 @@ export interface UserInfoProps {
 const Profile = () => {
   return (
     <div className="container mx-auto px-6 lg:px-10 pt-20">
-      <div className="w-full flex gap-8">
+      <div className="w-full flex flex-col lg:flex-row gap-8">
         <UserInfo user={user}/>
         <UserSectionProfile user={user}/>
       </div>

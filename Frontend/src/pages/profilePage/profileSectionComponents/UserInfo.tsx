@@ -20,7 +20,7 @@ const UserInfo = ({ user }: UserInfoProps) => {
   const submits = user?.submits || 0;
   const achievements = user?.achievements || [];
   return (
-    <div className="w-[20%] space-y-4">
+    <div className="lg:w-[20%] space-y-4">
       <div className="flex flex-col gap-6 border border-gray-300 px-4 py-4 rounded-lg">
         <div className="w-full flex gap-4 items-center">
           <span className="w-18 h-18 flex items-center justify-center bg-black font-display text-3xl rounded-xl capitalize text-white">

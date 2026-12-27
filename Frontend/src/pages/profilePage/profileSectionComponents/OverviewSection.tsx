@@ -4,6 +4,7 @@ import type { UserInfoProps } from "../Profile";
 import { TbFlame, TbFlameFilled } from "react-icons/tb";
 import { RatingGraph } from "./RatingGraph";
 import Heatmap from "./HeatMap";
+import ProgressByTopic from "./ProgressByTopic";
 
 const history = [
   {
@@ -566,7 +567,7 @@ const OverviewSection = ({ user }: UserInfoProps) => {
   const best_streak = user?.best_streak || 0;
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <RankCard
           rating={rating}
           max_rating={max_rating}
@@ -577,6 +578,7 @@ const OverviewSection = ({ user }: UserInfoProps) => {
       </div>
       <RatingGraph history={history} />
       <Heatmap data={fakeData}/>
+      <ProgressByTopic/>
     </div>
   );
 };

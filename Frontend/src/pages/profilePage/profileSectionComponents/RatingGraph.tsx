@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import {
   LineChart,
   Line,
@@ -62,6 +63,14 @@ function RatingTooltip({
 }
 
 export function RatingGraph({ history }: { history: RatingChange[] }) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // start scrolled to the latest contest
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, [history.length]);
+
   if (!history.length) {
     return <p className="text-sm text-gray-500">No rated contests yet.</p>;
   }
@@ -73,61 +82,73 @@ export function RatingGraph({ history }: { history: RatingChange[] }) {
   const max = Math.ceil((Math.max(...ratings) + 200) / 100) * 100;
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4">
-      <ResponsiveContainer width="100%" height={300}>
-        <LineChart data={data}>
-          {bands
-            .filter((b) => b.to > min && b.from < max)
-            .map((b) => (
-              <ReferenceArea
-                key={b.name}
-                y1={Math.max(b.from, min)}
-                y2={Math.min(b.to, max)}
-                fill={b.color}
-                fillOpacity={0.1}
-              />
-            ))}
+    <div className="w-full min-w-0 rounded-lg border border-gray-200 bg-white p-2 sm:p-4">
+      <div ref={scrollRef} className="overflow-x-auto">
+        <div
+          className="h-56 sm:h-75"
+          style={{ minWidth: data.length * 48 }}
+        >
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart
+              data={data}
+              margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
+            >
+              {bands
+                .filter((b) => b.to > min && b.from < max)
+                .map((b) => (
+                  <ReferenceArea
+                    key={b.name}
+                    y1={Math.max(b.from, min)}
+                    y2={Math.min(b.to, max)}
+                    fill={b.color}
+                    fillOpacity={0.1}
+                  />
+                ))}
 
-          <XAxis
-            dataKey="time"
-            type="number"
-            domain={["dataMin", "dataMax"]}
-            padding={{ left: 12, right: 12 }}
-            tick={{ fontSize: 12 }}
-            tickFormatter={(t) =>
-              new Date(t).toLocaleDateString("en-GB", {
-                month: "short",
-                year: "numeric",
-              })
-            }
-          />
-          <YAxis
-            domain={[min, max]}
-            allowDataOverflow
-            tick={{ fontSize: 12 }}
-            width={44}
-          />
-          <Tooltip content={<RatingTooltip />} />
-
-          <Line
-            dataKey="newRating"
-            stroke="#111827"
-            strokeWidth={1.5}
-            isAnimationActive={false}
-            dot={({ key, cx, cy, payload }) => (
-              <circle
-                key={key}
-                cx={cx}
-                cy={cy}
-                r={4}
-                fill={rankOf(payload.newRating).color}
+              <XAxis
+                dataKey="time"
+                type="number"
+                domain={["dataMin", "dataMax"]}
+                padding={{ left: 8, right: 8 }}
+                tick={{ fontSize: 11 }}
+                minTickGap={24}
+                tickFormatter={(t) =>
+                  new Date(t).toLocaleDateString("en-GB", {
+                    month: "short",
+                    year: "2-digit",
+                  })
+                }
               />
-            )}
-            activeDot={{ r: 6, fill: "#111827" }}
-          />
-        </LineChart>
-      </ResponsiveContainer>
-      <div className="mb-3 flex flex-wrap justify-end gap-x-3 text-xs text-gray-800">
+              <YAxis
+                domain={[min, max]}
+                allowDataOverflow
+                tick={{ fontSize: 11 }}
+                width={36}
+              />
+              <Tooltip content={<RatingTooltip />} />
+
+              <Line
+                dataKey="newRating"
+                stroke="#111827"
+                strokeWidth={1.5}
+                isAnimationActive={false}
+                dot={({ key, cx, cy, payload }) => (
+                  <circle
+                    key={key}
+                    cx={cx}
+                    cy={cy}
+                    r={3.5}
+                    fill={rankOf(payload.newRating).color}
+                  />
+                )}
+                activeDot={{ r: 6, fill: "#111827" }}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      <div className="mt-2 flex flex-wrap justify-end gap-x-3 text-xs text-gray-800">
         <span>Max: {Math.max(...ratings)}</span>
         <span>Contests: {data.length}</span>
       </div>

@@ -16,7 +16,7 @@ const UserSectionProfile = ({user} : UserInfoProps) => {
   const [active, setActive] = useState(0);
   const ActiveSection = sections[active];
   return (
-    <div className="w-[70%] space-y-4">
+    <div className="w-full lg:w-[70%] space-y-4">
       <TopNavbar active={active} setActive={setActive} />
       <ActiveSection user={user}/>
     </div>
