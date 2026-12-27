@@ -1,10 +1,13 @@
-import { getRank } from "../../../constants/ranks";
-import { useProblems } from "../../../context/ProblemContext";
-import type { UserInfoProps } from "../Profile";
+import { getRank } from "../../../../constants/ranks";
+import { useProblems } from "../../../../context/ProblemContext";
+import type { UserInfoProps } from "../../Profile";
 import { TbFlame, TbFlameFilled } from "react-icons/tb";
-import { RatingGraph } from "./RatingGraph";
 import Heatmap from "./HeatMap";
 import ProgressByTopic from "./ProgressByTopic";
+import VerdictCount from "./VerdictCount";
+import HardestProblemSolved from "./HardestProblemSolved";
+import { RatingGraph } from "./RatingGraph";
+import DifficultyChart from "./DifficultyChart";
 
 const history = [
   {
@@ -362,7 +365,7 @@ const history = [
     newRating: 1800,
   },
 ];
-export const fakeData = [
+export const streakData = [
   { date: "2025-12-27", count: 0 },
   { date: "2025-12-28", count: 3 },
   { date: "2025-12-29", count: 7 },
@@ -577,8 +580,13 @@ const OverviewSection = ({ user }: UserInfoProps) => {
         <StreakCard streak={streak} best_streak={best_streak} />
       </div>
       <RatingGraph history={history} />
-      <Heatmap data={fakeData}/>
-      <ProgressByTopic/>
+      <Heatmap data={streakData} />
+      <DifficultyChart /> 
+      <ProgressByTopic />
+      <div className="grid lg:grid-cols-2 gap-4 lg:gap-8">
+        <VerdictCount />
+        <HardestProblemSolved />
+      </div>
     </div>
   );
 };

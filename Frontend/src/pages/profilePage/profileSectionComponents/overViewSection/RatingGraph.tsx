@@ -9,7 +9,7 @@ import {
   ResponsiveContainer,
   type TooltipContentProps,
 } from "recharts";
-import { RANKS } from "../../../constants/ranks";
+import { RANKS } from "../../../../constants/ranks";
 
 export type RatingChange = {
   contest: string;

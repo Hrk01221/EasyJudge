@@ -35,7 +35,7 @@ const ProgressByTopic = () => {
     <div className="w-full p-4 border border-gray-200 rounded-lg">
       <div className="flex items-center justify-between">
         <span className="font-bold text-sm">Progress by topic</span>
-        <span className="text-red-500 text-xs">All topics</span>
+        <span className="text-red-500 text-xs font-bold">All topics</span>
       </div>
       <div className="grid lg:grid-cols-2 mt-4 lg:place-items-center">
         {topicProgress.slice(0, 8).map((item) => {
@@ -43,7 +43,7 @@ const ProgressByTopic = () => {
           return (
             <div key={item.topic} className="lg:w-[80%] text-xs flex flex-col gap-2">
               <div className="flex justify-between items-center mt-2">
-                <span className="capitalize text-gray-700">{item.topic}</span>
+                <span className="capitalize text-black">{item.topic}</span>
                 <span className="text-gray-500">
                   {item.solved}/{item.total}
                 </span>
@@ -51,7 +51,7 @@ const ProgressByTopic = () => {
 
               <div className="w-full h-1 bg-gray-200 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-red-500 rounded-full transition-all"
+                  className="h-full bg-orange-600 rounded-full transition-all"
                   style={{ width: `${percentage}%` }}
                 />
               </div>
