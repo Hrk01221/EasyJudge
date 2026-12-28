@@ -11,6 +11,11 @@ class UserResponse(BaseModel):
     username : str
     email : EmailStr
 
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    username: str
+    email: EmailStr
+
 class VerifyOtpSchema(BaseModel):
     otp : str
     email : str

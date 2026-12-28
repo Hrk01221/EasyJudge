@@ -12,5 +12,6 @@ class Settings(BaseSettings):
     SECRET_KEY : str
     FRONTEND_API: str
     RESEND_API_KEY: str
+    MAX_OTP_ATTEMPTS: int = 5
 
 settings = Settings()

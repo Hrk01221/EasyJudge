@@ -1,7 +1,10 @@
+from sqlalchemy.exc import IntegrityError
 from fastapi import HTTPException,status
 from sqlalchemy.orm import Session
 from datetime import datetime , timedelta , timezone
-from app.models.user import User , PendingUser
+from app.models.user_models.user import User
+from app.models.user_models.pending_user import PendingUser
+from app.models.user_models.user_profile import UserProfile
 from app.schemas.user import UserCreate
 from app.core.security import create_hash , generate_otp , verify_hash
 from app.utils.mail import send_otp_email , send_welcome_email
@@ -18,6 +21,7 @@ def get_pending_user_by_name(db:Session,username:str):
 def get_pending_user_by_email(db:Session,email:str):
     return db.query(PendingUser).filter(PendingUser.email == email).first()
 
+# ok
 def check_pending_registration(db:Session,email:str,username:str):
 
     now = datetime.now(timezone.utc)
@@ -42,33 +46,46 @@ def check_pending_registration(db:Session,email:str,username:str):
 
     db.commit() 
 
-async def create_user(db:Session,user_in:PendingUser):
-    new_user = User(
-        username = user_in.username,
-        email = user_in.email,
-        hashed_password = user_in.hashed_password,
-        created_at = user_in.created_at
+# ok
+def create_user(db: Session, pending: PendingUser) -> User:
+    user = User(
+        username=pending.username,
+        email=pending.email,
+        hashed_password=pending.hashed_password,
     )
-    db.add(new_user)
-    db.commit()
-    db.refresh(new_user)
-    await send_welcome_email([user_in.email] , user_in.username)
-    return new_user
+    user.profile = UserProfile()
 
-async def create_pending_user(db:Session,user_in:UserCreate):
-    OTP = generate_otp()
-    await send_otp_email([user_in.email] , OTP)
-    new_pending_user = PendingUser(
-        username = user_in.username,
-        email = user_in.email,
-        hashed_otp = create_hash(OTP),
-        otp_created_at = datetime.now(timezone.utc),
-        hashed_password = create_hash(user_in.password)
+    try:
+        db.add(user)
+        db.delete(pending)   # only if PendingUser is a database row
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Username or email already taken")
+
+    db.refresh(user)
+    # await send_welcome_email([user_in.email] , user_in.username)
+    return user
+
+# ok
+def create_pending_user(db: Session, user_in: UserCreate) -> tuple[PendingUser, str]:
+    otp = generate_otp()
+    pending = PendingUser(
+        username=user_in.username,
+        email=user_in.email,
+        hashed_password=create_hash(user_in.password),
+        hashed_otp=create_hash(otp),
+        otp_created_at=datetime.now(timezone.utc),
     )
-    db.add(new_pending_user)
-    db.commit()
-    db.refresh(new_pending_user)
-    return new_pending_user
+    try:
+        db.add(pending)
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "Username or email already pending verification")
+
+    db.refresh(pending)
+    return pending, otp
 
 def authenticate_user(db:Session , username : str , password : str):
     user_with_email = get_user_by_email(db,username)

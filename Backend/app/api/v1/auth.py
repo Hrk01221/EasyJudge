@@ -1,12 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException, status , Response , Request
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
-from app.schemas.user import UserCreate, UserResponse , VerifyOtpSchema , ChangePasswordSchema , ForgotPasswordSchema , ResetPasswordSchema , VerifyResetTokenRequest
+from app.schemas.user import UserCreate, UserOut, UserResponse , VerifyOtpSchema , ChangePasswordSchema , ForgotPasswordSchema , ResetPasswordSchema , VerifyResetTokenRequest
 from app.db.session import get_db
 from app.services.auth_service import get_user_by_email, create_pending_user , get_user_by_name , check_pending_registration , get_pending_user_by_email , create_user , authenticate_user
 from app.core.security import verify_hash , hash_token , create_access_token , create_refresh_token , create_hash
-from app.models.refresh_token import RefreshToken
-from app.models.resetpassword_token import ResetPasswordToken
+from app.models.token_models.refresh_token import RefreshToken
+from app.models.token_models.resetpassword_token import ResetPasswordToken
 from app.core.config import settings
 from datetime import datetime , timedelta , timezone
 from app.api.deps import verify_token
@@ -14,6 +14,7 @@ from app.utils.mail import send_forget_password_mail
 
 router = APIRouter()
 
+# ok
 @router.post("/login" , status_code=status.HTTP_200_OK)
 def login(response: Response , form_data: OAuth2PasswordRequestForm = Depends() , db : Session = Depends(get_db)):
 
@@ -55,6 +56,7 @@ def login(response: Response , form_data: OAuth2PasswordRequestForm = Depends() 
         "message" : "Login successful"
     }
 
+# ok
 @router.post("/refresh" , status_code=200)
 def refresh(response:Response , request:Request , db:Session=Depends(get_db)):
     raw_token = request.cookies.get("refresh_token")
@@ -109,7 +111,7 @@ def refresh(response:Response , request:Request , db:Session=Depends(get_db)):
         "message" : "token refreshed successfully"
     }
 
-
+# ok
 @router.post("/register", status_code=200)
 async def register(user:UserCreate , db:Session=Depends(get_db)):
     if get_user_by_name(db,user.username):
@@ -124,53 +126,44 @@ async def register(user:UserCreate , db:Session=Depends(get_db)):
         )
 
     check_pending_registration(db,user.email,user.username)
-    created_user = await create_pending_user(db,user)
+    pending, otp = create_pending_user(db, user)
+
+    print(otp) # remove before deploying
 
     return {
         "status" : "ok",
-        "email" : created_user.email,
+        "email" : pending.email,
         "message" : "OTP sent successfully",
-        "expires_at" : created_user.otp_created_at + timedelta(minutes=5)
+        "expires_at" : pending.otp_created_at + timedelta(minutes=5)
     }
 
-@router.post("/register/verify" , status_code=201)
-async def verify_register(data: VerifyOtpSchema, db:Session=Depends(get_db)):
+#ok
+@router.post("/register/verify", status_code=201)
+def verify_register(data: VerifyOtpSchema, db: Session = Depends(get_db)):
+    pending = get_pending_user_by_email(db, data.email)
+    if not pending:
+        raise HTTPException(404, "No pending registration for this email")
 
-    pending_user = get_pending_user_by_email(db,data.email)
-    if not pending_user:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User info exception"
-        )
+    if pending.otp_created_at + timedelta(minutes=5) <= datetime.now(timezone.utc):
+        raise HTTPException(403, "OTP expired")
 
-    now = datetime.now(timezone.utc)
-    expires_at = pending_user.otp_created_at + timedelta(minutes=5)
-    if expires_at <= now:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="OTP Expired"
-        )
+    if pending.otp_attempts >= settings.MAX_OTP_ATTEMPTS:
+        raise HTTPException(429, "Too many attempts, request a new OTP")
 
+    if not verify_hash(data.otp, pending.hashed_otp):
+        pending.otp_attempts += 1
+        db.commit()
+        raise HTTPException(401, "Invalid OTP")
 
+    user = create_user(db, pending)   # also deletes pending, then commits
 
-    if not verify_hash(data.otp , pending_user.hashed_otp):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid OTP"
-        )
-
-    created_user = await create_user(db,pending_user)
-    db.delete(pending_user)
-    db.commit()
-    db.refresh(created_user)
-    
-    return{
-        "status" : "ok",
-        "message" : "User Created Successfully",
-        "data" : created_user
+    return {
+        "status": "ok",
+        "message": "User created successfully",
+        "data": UserOut.model_validate(user),
     }
 
-
+# ok
 @router.post("/logout")
 async def logout(response : Response , request : Request , db : Session = Depends(get_db)):
     raw_token = request.cookies.get("refresh_token")
@@ -197,6 +190,7 @@ async def logout(response : Response , request : Request , db : Session = Depend
         "message": "logout successful"
     }
 
+# ok
 @router.post("/change-password")
 def change_password(response:Response, data : ChangePasswordSchema , curr_user=Depends(verify_token) , db:Session=Depends(get_db)):
 
@@ -320,7 +314,7 @@ def reset_password(data:ResetPasswordSchema , db: Session = Depends(get_db)):
         "message" : "Reset password successful"
     }
 
-
+# ok
 @router.get("/me" , response_model=UserResponse)
 def get_user(user = Depends(verify_token)):
     return user
