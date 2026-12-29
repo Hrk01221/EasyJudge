@@ -134,7 +134,7 @@ const CompilerSection = () => {
           </div>
 
           {/* code */}
-          <pre className="py-4 overflow-x-auto text-[12px] sm:text-[13px] lg:text-sm leading-6 lg:leading-7 font-mono text-gray-800 min-h-[260px] lg:min-h-[320px]">
+          <pre className="py-4 overflow-x-auto text-[12px] sm:text-[13px] lg:text-sm leading-6 lg:leading-7 font-mono text-gray-800 min-h-65 lg:min-h-80">
             {CODE[lang].map((line, i) => (
               <div key={`${lang}-${i}`} className="flex">
                 <span className="w-9 shrink-0 select-none pr-3 text-right text-gray-300">{i + 1}</span>

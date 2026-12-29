@@ -1,7 +1,7 @@
 from sqlalchemy import Column , Integer , String , DateTime , ForeignKey , Boolean
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
-from app.db.base import Base
+from app.db.base_class import Base
 
 class ResetPasswordToken(Base):
     __tablename__ = "resetpassword_token"

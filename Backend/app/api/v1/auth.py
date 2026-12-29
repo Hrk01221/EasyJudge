@@ -1,7 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, status , Response , Request
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
-from app.schemas.user import UserCreate, UserOut, UserResponse , VerifyOtpSchema , ChangePasswordSchema , ForgotPasswordSchema , ResetPasswordSchema , VerifyResetTokenRequest
+from app.schemas.user_schema import UserCreate, UserOut, UserResponse
+from app.schemas.token_schema import VerifyOtpSchema , ChangePasswordSchema , ForgotPasswordSchema , ResetPasswordSchema , VerifyResetTokenRequest
 from app.db.session import get_db
 from app.services.auth_service import get_user_by_email, create_pending_user , get_user_by_name , check_pending_registration , get_pending_user_by_email , create_user , authenticate_user
 from app.core.security import verify_hash , hash_token , create_access_token , create_refresh_token , create_hash
@@ -19,8 +20,6 @@ router = APIRouter()
 def login(response: Response , form_data: OAuth2PasswordRequestForm = Depends() , db : Session = Depends(get_db)):
 
     user = authenticate_user(db,form_data.username,form_data.password)
-
-    print(user)
 
     access_token = create_access_token({"sub":user.email})
     raw_refresh_token = create_refresh_token()
@@ -127,8 +126,6 @@ async def register(user:UserCreate , db:Session=Depends(get_db)):
 
     check_pending_registration(db,user.email,user.username)
     pending, otp = create_pending_user(db, user)
-
-    print(otp) # remove before deploying
 
     return {
         "status" : "ok",
