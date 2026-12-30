@@ -1,11 +1,9 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
-from app.db.base_class import Base
 from app.db.session import engine
 from app.api.v1.router import api_router
-
-Base.metadata.create_all(bind=engine)
+from app.db import base 
 
 app = FastAPI()
 app.include_router(api_router,prefix=settings.API_V1_STR)
@@ -28,10 +26,13 @@ def home():
     }
 
 
-# admin part that shows everything remove before deployed
+# admin part, local development only
 from sqladmin import Admin, ModelView
 from app.models.user import User
 from app.models.user_profile import UserProfile
+from app.models.achievement import Achievement
+from app.models.user_achievement import UserAchievement
+from app.models.user_statistics import UserStatistics
 
 class UserAdmin(ModelView, model=User):
     column_list = [User.id, User.username, User.email]
@@ -44,9 +45,30 @@ class UserProfileAdmin(ModelView, model=UserProfile):
     name_plural = "User Profiles"
     column_list = "__all__"
 
-admin = Admin(app, engine)
-admin.add_view(UserAdmin)
-admin.add_view(UserProfileAdmin)   # this line makes it appear
+class AchievementAdmin(ModelView, model=Achievement):
+    column_list = [
+        Achievement.id, Achievement.code, Achievement.name,
+        Achievement.icon, Achievement.metric, Achievement.requirement,
+    ]
+
+class UserAchievementAdmin(ModelView, model=UserAchievement):
+    name = "User Achievement"
+    name_plural = "User Achievements"
+    column_list = [
+        UserAchievement.id, UserAchievement.user_id,
+        UserAchievement.achievement_id, UserAchievement.unlocked_at,
+    ]
+
+class UserStatisticsAdmin(ModelView, model=UserStatistics):
+    name = "User Statistics"
+    name_plural = "User Statistics"
+    column_list = "__all__"
+
+if settings.ENABLE_ADMIN:
+    admin = Admin(app, engine)
+    for view in (UserAdmin, UserProfileAdmin, AchievementAdmin,
+                 UserAchievementAdmin, UserStatisticsAdmin):
+        admin.add_view(view)
 
 # alembic revision --autogenerate -m "add updated_at to user profile"
 # alembic upgrade head

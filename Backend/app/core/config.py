@@ -13,5 +13,6 @@ class Settings(BaseSettings):
     FRONTEND_API: str
     RESEND_API_KEY: str
     MAX_OTP_ATTEMPTS: int = 5
+    ENABLE_ADMIN: bool = False
 
 settings = Settings()

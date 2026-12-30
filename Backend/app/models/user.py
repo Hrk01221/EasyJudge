@@ -37,12 +37,13 @@ class User(Base):
         passive_deletes=True
     )
 
-    # statistics = relationship(
-    #     "UserStatistics",
-    #     back_populates="user",
-    #     uselist=False,
-    #     cascade="all, delete-orphan"
-    # )
+    statistics = relationship(
+        "UserStatistics",
+        back_populates="user",
+        uselist=False,
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
 
     # achievements = relationship(
     #     "UserAchievement",

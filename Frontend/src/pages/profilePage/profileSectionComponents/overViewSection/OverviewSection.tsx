@@ -1,6 +1,5 @@
 import { getRank } from "../../../../constants/ranks";
 import { useProblems } from "../../../../context/ProblemContext";
-import type { UserInfoProps } from "../../Profile";
 import { TbFlame, TbFlameFilled } from "react-icons/tb";
 import Heatmap from "./HeatMap";
 import ProgressByTopic from "./ProgressByTopic";
@@ -8,6 +7,8 @@ import VerdictCount from "./VerdictCount";
 import HardestProblemSolved from "./HardestProblemSolved";
 import { RatingGraph } from "./RatingGraph";
 import DifficultyChart from "./DifficultyChart";
+import { useUserStatistics } from "../../../../hooks/useUserStatistics";
+import { useAuth } from "../../../../context/AuthContext";
 
 const history = [
   {
@@ -519,9 +520,9 @@ const SolveCard = ({
         </div>
       </div>
       <div className="flex items-center text-xs text-gray-500 gap-2 mt-1">
-        <span>Easy {difficultyCounts.easy}</span>·
-        <span>Medium {difficultyCounts.medium}</span>·
-        <span>Hard {difficultyCounts.hard}</span>
+        <span>Easy {solved_by_difficulty[0]}</span>·
+        <span>Medium {solved_by_difficulty[1]}</span>·
+        <span>Hard {solved_by_difficulty[2]}</span>
       </div>
     </div>
   );
@@ -547,27 +548,39 @@ const StreakCard = ({
         </span>
       </div>
       <div className="h-px bg-gray-200 w-full" />
-      <div className="flex justify-evenly">
-        {tmp.map((_, ind) => (
-          <div
-            key={ind}
-            className={`px-2 py-2 rounded-full ${ind < streak ? "bg-black/90 text-red-500" : "bg-black/90 text-white"}`}
-          >
-            {ind >= streak ? <TbFlame /> : <TbFlameFilled />}
-          </div>
-        ))}
-      </div>
+      {streak > 0 ? (
+        <div className="flex justify-evenly">
+          {tmp.map((_, ind) => (
+            <div
+              key={ind}
+              className={`px-2 py-2 rounded-full ${ind < streak ? "bg-black/90 text-red-500" : "bg-black/90 text-white"}`}
+            >
+              {ind >= streak ? <TbFlame /> : <TbFlameFilled />}
+            </div>
+          ))}
+        </div>
+      ):(
+        <div className="text-xs flex flex-wrap text-gray-600 h-full justify-center items-center">Solve some problems to increase your streak!</div>
+      )}
+      
     </div>
   );
 };
 
-const OverviewSection = ({ user }: UserInfoProps) => {
-  const rating = user?.rating || 0;
-  const max_rating = user?.max_rating || 0;
-  const best_rank = user?.best_rank || 0;
-  const solved_by_difficulty = user?.solved_by_difficulty || [0, 0, 0];
-  const streak = user?.streak || 0;
-  const best_streak = user?.best_streak || 0;
+const OverviewSection = () => {
+  const { user } = useAuth();
+  const { data: userStatistics } = useUserStatistics(user?.id);
+  const rating = userStatistics?.rating || 0;
+  const max_rating = userStatistics?.max_rating || 0;
+  const best_rank = userStatistics?.best_rank || 0;
+  const solved_by_difficulty = [
+    userStatistics?.easy_solved || 0,
+    userStatistics?.medium_solved || 0,
+    userStatistics?.hard_solved || 0,
+  ];
+  const streak = userStatistics?.current_streak || 0;
+  const best_streak = userStatistics?.max_streak || 0;
+
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -579,9 +592,10 @@ const OverviewSection = ({ user }: UserInfoProps) => {
         <SolveCard solved_by_difficulty={solved_by_difficulty} />
         <StreakCard streak={streak} best_streak={best_streak} />
       </div>
+
       <RatingGraph history={history} />
       <Heatmap data={streakData} />
-      <DifficultyChart /> 
+      <DifficultyChart />
       <ProgressByTopic />
       <div className="grid lg:grid-cols-2 gap-4 lg:gap-8">
         <VerdictCount />

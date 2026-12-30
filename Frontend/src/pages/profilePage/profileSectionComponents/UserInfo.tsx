@@ -2,10 +2,12 @@ import { AchievementIcon } from "../../../components/AchievementIcon";
 import { useAuth } from "../../../context/AuthContext";
 import { useAchievement } from "../../../hooks/useAchievement";
 import { useProfile } from "../../../hooks/useProfile";
+import { useUserStatistics } from "../../../hooks/useUserStatistics";
 
 const UserInfo = () => {
   const { data: profile } = useProfile();
   const { user } = useAuth();
+  const { data: userStatistics} = useUserStatistics(user?.id);
   const {
     data: achievements = [],
     isLoading,
@@ -26,9 +28,9 @@ const UserInfo = () => {
   const description = profile?.description || "Welcome to EasyJudge";
   const institution = profile?.institution || "EJ";
   const location = profile?.location || "Earth";
-  const contests = 10;
-  const solved = 33;
-  const submits = 50;
+  const contests = userStatistics?.contests_participated || 0;
+  const solved = userStatistics?.problems_solved || 0;
+  const submits = userStatistics?.total_submissions || 0;
 
   return (
     <div className="lg:w-[20%] space-y-4">
@@ -39,7 +41,7 @@ const UserInfo = () => {
           </span>
 
           <div className="min-w-0 flex-1 flex flex-col">
-            <span className="text-2xl px-2 font-bold wrap-break-word">
+            <span className="text-lg px-2 font-bold wrap-break-word">
               {username}
             </span>
             <span className="text-sm px-2 text-gray-500 capitalize whitespace-normal wrap-break-word">
