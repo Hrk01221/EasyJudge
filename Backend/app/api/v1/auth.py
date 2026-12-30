@@ -6,8 +6,8 @@ from app.schemas.token_schema import VerifyOtpSchema , ChangePasswordSchema , Fo
 from app.db.session import get_db
 from app.services.auth_service import get_user_by_email, create_pending_user , get_user_by_name , check_pending_registration , get_pending_user_by_email , create_user , authenticate_user
 from app.core.security import verify_hash , hash_token , create_access_token , create_refresh_token , create_hash
-from app.models.token_models.refresh_token import RefreshToken
-from app.models.token_models.resetpassword_token import ResetPasswordToken
+from app.models.refresh_token import RefreshToken
+from app.models.resetpassword_token import ResetPasswordToken
 from app.core.config import settings
 from datetime import datetime , timedelta , timezone
 from app.api.deps import verify_token

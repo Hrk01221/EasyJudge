@@ -30,8 +30,8 @@ def home():
 
 # admin part that shows everything remove before deployed
 from sqladmin import Admin, ModelView
-from app.models.user_models.user import User
-from app.models.user_models.user_profile import UserProfile
+from app.models.user import User
+from app.models.user_profile import UserProfile
 
 class UserAdmin(ModelView, model=User):
     column_list = [User.id, User.username, User.email]

@@ -2,9 +2,9 @@ from sqlalchemy.exc import IntegrityError
 from fastapi import HTTPException,status
 from sqlalchemy.orm import Session
 from datetime import datetime , timedelta , timezone
-from app.models.user_models.user import User
-from app.models.user_models.pending_user import PendingUser
-from app.models.user_models.user_profile import UserProfile
+from app.models.user import User
+from app.models.pending_user import PendingUser
+from app.models.user_profile import UserProfile
 from app.schemas.user_schema import UserCreate
 from app.core.security import create_hash , generate_otp , verify_hash
 from app.utils.mail import send_otp_email , send_welcome_email
