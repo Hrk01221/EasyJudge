@@ -4,6 +4,10 @@ import { getProfileInfo } from "../api/profile";
 export const useProfile = () => {
   return useQuery({
     queryKey: ["profile"],
-    queryFn: getProfileInfo,
+    queryFn: async () => {
+      const response = await getProfileInfo();
+      return response; // { status, data } -> data
+    },
+    staleTime: 0,
   });
 };

@@ -1,5 +1,10 @@
 import { api } from "./client"
 
+export interface ApiResponse<T>{
+  status: string,
+  data: T
+}
+
 export interface UserProfile {
   id: number;
   user_id: number;
@@ -10,5 +15,17 @@ export interface UserProfile {
   updated_at: string;
 }
 
+export interface UserProfileUpdate {
+  full_name: string;
+  location: string;
+  institution: string;
+  description: string;
+}
+
 export const getProfileInfo = ()=>
-    api.get<UserProfile>("profile/get-profile").then((res)=>res.data)
+    api.get<ApiResponse<UserProfile>>("profile/get-profile").then((res)=>res.data.data)
+
+export const updateProfileInfo = (data: UserProfileUpdate) =>
+  api
+    .patch<ApiResponse<UserProfile>>("profile/update-profile", data)
+    .then((res) => res.data.data);

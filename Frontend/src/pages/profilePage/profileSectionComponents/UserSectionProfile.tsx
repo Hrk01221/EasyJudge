@@ -1,6 +1,7 @@
 import type { UserInfoProps } from "../Profile";
 import ContestsSection from "./ContestsSection";
 import DuelsSection from "./DuelsSection";
+import EditProfile from "./EditProfile";
 import OverviewSection from "./overViewSection/OverviewSection";
 import SubmissionSection from "./SubmissionSection";
 import TopNavbar from "./TopNavbar";
@@ -11,6 +12,7 @@ const sections = [
   SubmissionSection,
   ContestsSection,
   DuelsSection,
+  EditProfile
 ];
 const UserSectionProfile = ({ user }: UserInfoProps) => {
   const [active, setActive] = useState(0);

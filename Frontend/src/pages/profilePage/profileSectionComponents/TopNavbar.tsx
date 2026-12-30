@@ -21,7 +21,7 @@ const TopNavbar = ({ active, setActive }: props) => {
             );
           })}
         </div>
-        <div className="mt-4 lg:mt-0 h-8 cursor-pointer hover:text-black">Edit profile</div>
+        <div onClick={()=>setActive(4)} className="mt-4 lg:mt-0 h-8 cursor-pointer hover:text-black">Edit profile</div>
       </div>
     </div>
   );

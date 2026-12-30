@@ -2,7 +2,6 @@ import { useAuth } from "../../../context/AuthContext";
 import { useProfile } from "../../../hooks/useProfile";
 import { Flame, Sword, Target, Trophy, type LucideIcon } from "lucide-react";
 
-
 export interface Achievement {
   id: string;
   name: string;
@@ -11,40 +10,40 @@ export interface Achievement {
   unlocked_at: string;
 }
 const achievements = [
-    {
-      id: "first-solve",
-      name: "First Blood",
-      description: "Solved your first problem.",
-      icon: Trophy,
-      unlocked_at: "2026-12-20T10:00:00Z",
-    },
-    {
-      id: "problem-50",
-      name: "Getting Started",
-      description: "Solved 50 problems.",
-      icon: Target,
-      unlocked_at: "2026-12-22T12:00:00Z",
-    },
-    {
-      id: "contest-10",
-      name: "Regular Competitor",
-      description: "Participated in 10 contests.",
-      icon: Sword,
-      unlocked_at: "2026-12-24T10:00:00Z",
-    },
-    {
-      id: "streak-7",
-      name: "Week Warrior",
-      description: "Maintained a 7-day solving streak.",
-      icon: Flame,
-      unlocked_at: "2026-12-24T15:00:00Z",
-    },
-]
+  {
+    id: "first-solve",
+    name: "First Blood",
+    description: "Solved your first problem.",
+    icon: Trophy,
+    unlocked_at: "2026-12-20T10:00:00Z",
+  },
+  {
+    id: "problem-50",
+    name: "Getting Started",
+    description: "Solved 50 problems.",
+    icon: Target,
+    unlocked_at: "2026-12-22T12:00:00Z",
+  },
+  {
+    id: "contest-10",
+    name: "Regular Competitor",
+    description: "Participated in 10 contests.",
+    icon: Sword,
+    unlocked_at: "2026-12-24T10:00:00Z",
+  },
+  {
+    id: "streak-7",
+    name: "Week Warrior",
+    description: "Maintained a 7-day solving streak.",
+    icon: Flame,
+    unlocked_at: "2026-12-24T15:00:00Z",
+  },
+];
 
 const UserInfo = () => {
-  const { data: profile} = useProfile();
+  const { data: profile } = useProfile();
   const { user } = useAuth();
-  
+
   const first_letter = user?.username[0];
   const joinedDate = user?.created_at;
   const formattedDate = joinedDate
@@ -67,12 +66,15 @@ const UserInfo = () => {
     <div className="lg:w-[20%] space-y-4">
       <div className="flex flex-col gap-6 border border-gray-300 px-4 py-4 rounded-lg">
         <div className="w-full flex gap-4 items-center">
-          <span className="w-18 h-18 flex items-center justify-center bg-black font-display text-3xl rounded-xl capitalize text-white">
+          <span className="w-18 h-18 shrink-0 flex items-center justify-center bg-black font-display text-3xl rounded-xl capitalize text-white">
             {first_letter}
           </span>
-          <div className="flex flex-col">
-            <span className="text-2xl px-2 font-bold">{username}</span>
-            <span className="text-sm px-2 text-gray-500 capitalize">
+
+          <div className="min-w-0 flex-1 flex flex-col">
+            <span className="text-2xl px-2 font-bold wrap-break-word">
+              {username}
+            </span>
+            <span className="text-sm px-2 text-gray-500 capitalize whitespace-normal wrap-break-word">
               @{full_name}
             </span>
           </div>
