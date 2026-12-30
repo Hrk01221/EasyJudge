@@ -1,11 +1,25 @@
+import type { ReactNode } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import AuthProvider from "./AuthProvider";
 import { ProblemProvider } from "./ProblemProvider";
 
-const Providers = ({ children }: { children: React.ReactNode }) => {
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60_000,
+      retry: false,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
+const Providers = ({ children }: { children: ReactNode }) => {
   return (
-    <AuthProvider>
-      <ProblemProvider>{children}</ProblemProvider>;
-    </AuthProvider>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <ProblemProvider>{children}</ProblemProvider>
+      </AuthProvider>
+    </QueryClientProvider>
   );
 };
 

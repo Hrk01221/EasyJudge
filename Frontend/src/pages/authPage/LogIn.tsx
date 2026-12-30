@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import Editor from "@monaco-editor/react";
 import { FcGoogle } from "react-icons/fc";
@@ -6,6 +6,7 @@ import { FaGithub, FaEye, FaEyeSlash } from "react-icons/fa";
 import { login } from "../../api/auth";
 import { useAuth } from "../../context/AuthContext";
 import { Loader2 } from "lucide-react";
+import { useForm } from "react-hook-form";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api/v1";
 
@@ -19,33 +20,40 @@ int main() {
 }
 `;
 
+type LoginFormValues = {
+  email: string;
+  password: string;
+};
+
 const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { refreshUser } = useAuth();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormValues>({
+    defaultValues: { email: "", password: "" },
+  });
 
   // OAuth: backend handles the provider redirect + callback
   const oauthLogin = (provider: "google" | "github") => {
     window.location.href = `${API_URL}/auth/${provider}/login`;
   };
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setLoading(true);
+  const onSubmit = async ({ email, password }: LoginFormValues) => {
     try {
       await login(email, password); // cookies are set by the backend
       await refreshUser(); // loads the user into the auth context
       navigate(location.state?.from ?? "/profile", { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
-    } finally {
-      setLoading(false);
+      setError("root", {
+        message: err instanceof Error ? err.message : "Something went wrong",
+      });
     }
   };
 
@@ -158,7 +166,11 @@ const Login = () => {
           </div>
 
           <div className="w-full max-w-sm mt-8  lg:mt-16">
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form
+              onSubmit={handleSubmit(onSubmit)}
+              noValidate
+              className="space-y-4"
+            >
               <div>
                 <div className="flex items-center gap-1">
                   <label
@@ -173,12 +185,19 @@ const Login = () => {
                   id="email"
                   type="text"
                   autoComplete="username"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  aria-invalid={!!errors.email}
+                  {...register("email", {
+                    setValueAs: (v: string) => v.trim(),
+                    required: "Email or username is required",
+                  })}
                   placeholder="you@example.com"
                   className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-logoright focus:ring-2 focus:ring-logoright/20"
                 />
+                {errors.email && (
+                  <p role="alert" className="mt-1 text-[12px] text-red-600">
+                    {errors.email.message}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -204,9 +223,10 @@ const Login = () => {
                     id="password"
                     type={showPassword ? "text" : "password"}
                     autoComplete="current-password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    aria-invalid={!!errors.password}
+                    {...register("password", {
+                      required: "Password is required",
+                    })}
                     placeholder="••••••••••••••"
                     className="w-full rounded-lg border border-gray-300 px-3 py-2.5 pr-10 text-sm outline-none focus:border-logoright focus:ring-2 focus:ring-logoright/20"
                   />
@@ -221,23 +241,28 @@ const Login = () => {
                     {showPassword ? <FaEyeSlash /> : <FaEye />}
                   </button>
                 </div>
+                {errors.password && (
+                  <p role="alert" className="mt-1 text-[12px] text-red-600">
+                    {errors.password.message}
+                  </p>
+                )}
               </div>
 
               <p
                 role="alert"
                 className="min-h-4.5 text-right text-[12px] text-red-600"
               >
-                {error && `*${error}`}
+                {errors.root && `*${errors.root.message}`}
               </p>
 
               <button
                 type="submit"
-                disabled={loading}
+                disabled={isSubmitting}
                 className="w-full rounded-lg bg-red-500 cursor-pointer py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
               >
-                {loading && <Loader2 size={18} className="animate-spin" />}
+                {isSubmitting && <Loader2 size={18} className="animate-spin" />}
 
-                {loading ? "Signing in..." : "Sign in"}
+                {isSubmitting ? "Signing in..." : "Sign in"}
               </button>
             </form>
 

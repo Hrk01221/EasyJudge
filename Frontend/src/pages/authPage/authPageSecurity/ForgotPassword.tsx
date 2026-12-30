@@ -1,26 +1,34 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useForm } from "react-hook-form";
 import { forgotPassword } from "../../../api/auth";
 import AuthCard from "../authPageComponents/AuthCard";
 import { inputCls, buttonCls, errorText } from "../authPageComponents/shared";
 
-const ForgotPassword = () => {
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+type ForgotPasswordValues = {
+  email: string;
+};
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
+const ForgotPassword = () => {
+  const [message, setMessage] = useState("");
+
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<ForgotPasswordValues>({
+    defaultValues: { email: "" },
+  });
+
+  const error = (errors.email ?? errors.root)?.message;
+
+  const onSubmit = async ({ email }: ForgotPasswordValues) => {
     try {
       const res = await forgotPassword(email);
       setMessage(res.message);
     } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setLoading(false);
+      setError("root", { message: errorText(err) });
     }
   };
 
@@ -32,19 +40,34 @@ const ForgotPassword = () => {
       {message ? (
         <p className="text-sm text-gray-600">{message}</p>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          noValidate
+          className="space-y-3"
+        >
           <input
             type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
             placeholder="you@example.com"
             aria-label="Email"
+            aria-invalid={!!errors.email}
+            {...register("email", {
+              setValueAs: (v: string) => v.trim(),
+              required: "Email is required",
+              pattern: {
+                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                message: "Enter a valid email address",
+              },
+            })}
             className={inputCls}
           />
-          {error && <p className="text-xs text-red-600">{error}</p>}
-          <button disabled={loading} className={buttonCls}>
-            {loading ? "Sending…" : "Send reset link"}
+          {error && (
+            <p role="alert" className="text-xs text-red-600">
+              {error}
+            </p>
+          )}
+          <button disabled={isSubmitting} className={buttonCls}>
+            {isSubmitting ? "Sending…" : "Send reset link"}
           </button>
         </form>
       )}

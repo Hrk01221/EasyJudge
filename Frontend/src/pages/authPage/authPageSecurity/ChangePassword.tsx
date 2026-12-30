@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
+import { useForm, type RegisterOptions } from "react-hook-form";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { changePassword } from "../../../api/auth";
 import AuthCard from "../authPageComponents/AuthCard";
@@ -9,7 +10,12 @@ import {
   errorText,
 } from "../authPageComponents/shared";
 
-const empty = { current: "", next: "", confirm: "" };
+type ChangePasswordValues = {
+  current: string;
+  next: string;
+  confirm: string;
+};
+
 const hidden = { current: false, next: false };
 
 const fields = [
@@ -19,29 +25,49 @@ const fields = [
 ] as const;
 
 const ChangePassword = () => {
-  const [form, setForm] = useState(empty);
   const [visible, setVisible] = useState(hidden);
-  const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<ChangePasswordValues>({
+    defaultValues: { current: "", next: "", confirm: "" },
+  });
+
+  // one message at a time, in field order
+  const error = (
+    errors.current ??
+    errors.next ??
+    errors.confirm ??
+    errors.root
+  )?.message;
+
+  const rules: {
+    [K in keyof ChangePasswordValues]: RegisterOptions<ChangePasswordValues, K>;
+  } = {
+    current: { required: "Current password is required" },
+    // editing the new password re-checks "confirm"
+    next: { required: "New password is required", deps: ["confirm"] },
+    confirm: {
+      required: "Please confirm your new password",
+      validate: (confirm, values) =>
+        passwordError(values.next, confirm) || true,
+    },
+  };
+
+  const onSubmit = async ({ current, next }: ChangePasswordValues) => {
     setMessage("");
-    const invalid = passwordError(form.next, form.confirm);
-    if (invalid) return setError(invalid);
-
-    setError("");
-    setLoading(true);
     try {
-      const res = await changePassword(form.current, form.next);
+      const res = await changePassword(current, next);
       setMessage(res.message);
-      setForm(empty);
+      reset();
       setVisible(hidden);
     } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setLoading(false);
+      setError("root", { message: errorText(err) });
     }
   };
 
@@ -50,7 +76,11 @@ const ChangePassword = () => {
       title="Change password"
       desc="Enter your new password below to securely update your account password."
     >
-      <form onSubmit={handleSubmit} className="space-y-3">
+      <form
+        onSubmit={handleSubmit(onSubmit, () => setMessage(""))}
+        noValidate
+        className="space-y-3"
+      >
         {fields.map((f) => {
           // "confirm" follows the "new password" toggle and has no button of its own
           const group = f.key === "current" ? "current" : "next";
@@ -61,12 +91,11 @@ const ChangePassword = () => {
             <div key={f.key} className="relative">
               <input
                 type={show ? "text" : "password"}
-                required
                 autoComplete={f.auto}
-                value={form[f.key]}
                 placeholder={f.label}
                 aria-label={f.label}
-                onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
+                aria-invalid={!!errors[f.key]}
+                {...register(f.key, rules[f.key])}
                 className={`${inputCls} pr-10`}
               />
               {f.key !== "confirm" && (
@@ -82,10 +111,14 @@ const ChangePassword = () => {
             </div>
           );
         })}
-        {error && <p className="text-xs text-red-600">{error}</p>}
+        {error && (
+          <p role="alert" className="text-xs text-red-600">
+            {error}
+          </p>
+        )}
         {message && <p className="text-xs text-green-600">{message}</p>}
-        <button disabled={loading} className={`${buttonCls} mt-4`}>
-          {loading ? "Saving…" : "Change password"}
+        <button disabled={isSubmitting} className={`${buttonCls} mt-4`}>
+          {isSubmitting ? "Saving…" : "Change password"}
         </button>
       </form>
     </AuthCard>

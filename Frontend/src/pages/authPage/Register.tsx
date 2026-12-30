@@ -1,9 +1,10 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import Editor from "@monaco-editor/react";
 import { FcGoogle } from "react-icons/fc";
 import { FaGithub, FaEye, FaEyeSlash } from "react-icons/fa";
-import { register } from "../../api/auth";
+import { register as registerUser } from "../../api/auth";
 import { Check, Loader2 } from "lucide-react";
 import OtpModal from "./authPageComponents/OtpModel";
 
@@ -34,54 +35,56 @@ const PASSWORD_RULES = [
 const inputCls =
   "w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-logoright focus:ring-2 focus:ring-logoright/20";
 
+type RegisterFormValues = {
+  username: string;
+  email: string;
+  password: string;
+  confirm: string;
+};
+
 const Register = () => {
   const navigate = useNavigate();
-  const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
   const [pending, setPending] = useState<{
     email: string;
     expiresAt: string;
   } | null>(null);
 
-  const missing = PASSWORD_RULES.filter((r) => !r.test(password));
-  const usernameInvalid = username.length > 0 && !USERNAME_RE.test(username);
-  const mismatch = confirm.length > 0 && confirm !== password;
+  const {
+    register,
+    handleSubmit,
+    control,
+    getValues,
+    trigger,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<RegisterFormValues>({
+    mode: "onTouched", // validate on blur, then on every change
+    defaultValues: { username: "", email: "", password: "", confirm: "" },
+  });
+
+  // re-render live for the console preview and the password checklist
+  const username = useWatch({ control, name: "username" });
+  const password = useWatch({ control, name: "password" });
 
   // OAuth sign-up is the same flow as OAuth login: backend creates the user on first callback
   const oauthLogin = (provider: "google" | "github") => {
     window.location.href = `${API_URL}/auth/${provider}/login`;
   };
 
-  const sendOtp = async () => {
-    const res = await register({ username, email, password });
+  // used by both the first submit and "resend" in the popup
+  const sendOtp = async ({ username, email, password }: RegisterFormValues) => {
+    const res = await registerUser({ username, email, password });
     setPending({ email: res.email, expiresAt: res.expires_at }); // opens the popup
   };
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setError(null);
-
-    if (!USERNAME_RE.test(username))
-      return setError("Username must be 3–20 letters, digits or _");
-    if (missing.length)
-      return setError(
-        `Password needs: ${missing.map((r) => r.label.toLowerCase()).join(", ")}`,
-      );
-    if (password !== confirm) return setError("Passwords don't match");
-
-    setLoading(true);
+  const onSubmit = async (values: RegisterFormValues) => {
     try {
-      await sendOtp();
+      await sendOtp(values);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
-    } finally {
-      setLoading(false);
+      setError("root", {
+        message: err instanceof Error ? err.message : "Something went wrong",
+      });
     }
   };
 
@@ -195,7 +198,11 @@ const Register = () => {
           </div>
 
           <div className="w-full max-w-sm">
-            <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
+            <form
+              onSubmit={handleSubmit(onSubmit)}
+              className="space-y-3.5"
+              noValidate
+            >
               {/* username */}
               <div>
                 <div className="flex items-center gap-1">
@@ -211,12 +218,23 @@ const Register = () => {
                   id="username"
                   type="text"
                   autoComplete="username"
-                  required
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value.trim())}
+                  aria-invalid={!!errors.username}
+                  {...register("username", {
+                    setValueAs: (v: string) => v.trim(),
+                    required: "Username is required",
+                    pattern: {
+                      value: USERNAME_RE,
+                      message: "Username must be 3–20 letters, digits or _",
+                    },
+                  })}
                   placeholder="Your Name"
-                  className={`${inputCls} ${usernameInvalid ? "border-red-400" : ""}`}
+                  className={`${inputCls} ${errors.username ? "border-red-400" : ""}`}
                 />
+                {errors.username && (
+                  <p role="alert" className="text-[11px] mt-1 text-red-500">
+                    {errors.username.message}
+                  </p>
+                )}
               </div>
 
               {/* email */}
@@ -234,12 +252,23 @@ const Register = () => {
                   id="email"
                   type="email"
                   autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  aria-invalid={!!errors.email}
+                  {...register("email", {
+                    setValueAs: (v: string) => v.trim(),
+                    required: "Email is required",
+                    pattern: {
+                      value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                      message: "Enter a valid email address",
+                    },
+                  })}
                   placeholder="you@example.com"
-                  className={inputCls}
+                  className={`${inputCls} ${errors.email ? "border-red-400" : ""}`}
                 />
+                {errors.email && (
+                  <p role="alert" className="text-[11px] mt-1 text-red-500">
+                    {errors.email.message}
+                  </p>
+                )}
               </div>
 
               {/* password + requirements */}
@@ -258,11 +287,23 @@ const Register = () => {
                     id="password"
                     type={showPassword ? "text" : "password"}
                     autoComplete="new-password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    aria-invalid={!!errors.password}
+                    {...register("password", {
+                      required: "Password is required",
+                      validate: (pw) => {
+                        const missing = PASSWORD_RULES.filter((r) => !r.test(pw));
+                        return (
+                          missing.length === 0 ||
+                          `Password needs: ${missing.map((r) => r.label.toLowerCase()).join(", ")}`
+                        );
+                      },
+                      // re-check "confirm" if the password changes afterwards
+                      onChange: () => {
+                        if (getValues("confirm")) trigger("confirm");
+                      },
+                    })}
                     placeholder="Create a password"
-                    className={`${inputCls} pr-10`}
+                    className={`${inputCls} pr-10 ${errors.password ? "border-red-400" : ""}`}
                   />
                   <button
                     type="button"
@@ -317,15 +358,18 @@ const Register = () => {
                   id="confirm"
                   type={showPassword ? "text" : "password"}
                   autoComplete="new-password"
-                  required
-                  value={confirm}
-                  onChange={(e) => setConfirm(e.target.value)}
+                  aria-invalid={!!errors.confirm}
+                  {...register("confirm", {
+                    required: "Confirm your password",
+                    validate: (v, values) =>
+                      v === values.password || "Passwords don't match",
+                  })}
                   placeholder="Repeat your password"
-                  className={`${inputCls} ${mismatch ? "border-red-400" : ""}`}
+                  className={`${inputCls} ${errors.confirm ? "border-red-400" : ""}`}
                 />
-                {mismatch && (
-                  <p className="text-[11px] mt-1 text-red-500">
-                    Passwords don't match
+                {errors.confirm && (
+                  <p role="alert" className="text-[11px] mt-1 text-red-500">
+                    {errors.confirm.message}
                   </p>
                 )}
               </div>
@@ -334,16 +378,16 @@ const Register = () => {
                 role="alert"
                 className="min-h-4.5 text-right text-[12px] text-red-600"
               >
-                {error && `*${error}`}
+                {errors.root && `*${errors.root.message}`}
               </p>
 
               <button
                 type="submit"
-                disabled={loading}
+                disabled={isSubmitting}
                 className="mt-5 w-full rounded-lg bg-red-500 cursor-pointer py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
               >
-                {loading && <Loader2 size={18} className="animate-spin" />}
-                {loading ? "Creating account…" : "Create account"}
+                {isSubmitting && <Loader2 size={18} className="animate-spin" />}
+                {isSubmitting ? "Creating account…" : "Create account"}
               </button>
             </form>
 
@@ -394,7 +438,7 @@ const Register = () => {
           expiresAt={pending.expiresAt}
           onClose={() => setPending(null)}
           onVerified={() => navigate("/sign-in")}
-          onResend={sendOtp}
+          onResend={() => sendOtp(getValues())}
         />
       )}
     </div>

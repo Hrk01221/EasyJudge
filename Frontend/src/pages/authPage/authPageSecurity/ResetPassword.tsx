@@ -1,5 +1,6 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useForm } from "react-hook-form";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { resetPassword, verifyResetToken } from "../../../api/auth";
 import { useAuth } from "../../../context/AuthContext";
@@ -11,6 +12,11 @@ import {
   errorText,
 } from "../authPageComponents/shared";
 
+type ResetPasswordValues = {
+  password: string;
+  confirm: string;
+};
+
 const ResetPassword = () => {
   const [params] = useSearchParams();
   const token = params.get("token") ?? "";
@@ -20,11 +26,18 @@ const ResetPassword = () => {
   const [status, setStatus] = useState<"checking" | "valid" | "invalid">(
     "checking",
   );
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<ResetPasswordValues>({
+    defaultValues: { password: "", confirm: "" },
+  });
+
+  const error = (errors.password ?? errors.confirm ?? errors.root)?.message;
 
   useEffect(() => {
     verifyResetToken(token)
@@ -32,22 +45,16 @@ const ResetPassword = () => {
       .catch(() => setStatus("invalid"));
   }, [token]);
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    const invalid = passwordError(password, confirm);
-    if (invalid) return setError(invalid);
-
-    setError("");
-    setLoading(true);
+  const onSubmit = async ({ password }: ResetPasswordValues) => {
     try {
       await resetPassword(token, password);
-      await logout(); // clear any old session cookies
-      navigate("/sign-in", { replace: true });
     } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setLoading(false);
+      setError("root", { message: errorText(err) });
+      return;
     }
+    // the password is already changed, so a failed logout shouldn't block this
+    await Promise.resolve(logout()).catch(() => {});
+    navigate("/sign-in", { replace: true });
   };
 
   return (
@@ -69,17 +76,23 @@ const ResetPassword = () => {
       )}
 
       {status === "valid" && (
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          noValidate
+          className="space-y-3"
+        >
           {/* one toggle controls both fields */}
           <div className="relative">
             <input
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
               placeholder="New password"
               aria-label="New password"
+              aria-invalid={!!errors.password}
+              {...register("password", {
+                required: "New password is required",
+                deps: ["confirm"],
+              })}
               className={`${inputCls} pr-10`}
             />
             <button
@@ -94,16 +107,23 @@ const ResetPassword = () => {
           <input
             type={showPassword ? "text" : "password"}
             autoComplete="new-password"
-            required
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
             placeholder="Confirm password"
             aria-label="Confirm password"
+            aria-invalid={!!errors.confirm}
+            {...register("confirm", {
+              required: "Please confirm your password",
+              validate: (confirm, values) =>
+                passwordError(values.password, confirm) || true,
+            })}
             className={inputCls}
           />
-          {error && <p className="text-xs text-red-600">{error}</p>}
-          <button disabled={loading} className={buttonCls}>
-            {loading ? "Saving…" : "Reset password"}
+          {error && (
+            <p role="alert" className="text-xs text-red-600">
+              {error}
+            </p>
+          )}
+          <button disabled={isSubmitting} className={buttonCls}>
+            {isSubmitting ? "Saving…" : "Reset password"}
           </button>
         </form>
       )}

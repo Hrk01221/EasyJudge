@@ -1,24 +1,68 @@
-import type { UserInfoProps } from "../Profile";
+import { useAuth } from "../../../context/AuthContext";
+import { useProfile } from "../../../hooks/useProfile";
+import { Flame, Sword, Target, Trophy, type LucideIcon } from "lucide-react";
 
-const UserInfo = ({ user }: UserInfoProps) => {
-  const first_letter = user.username[0];
-  const joinedDate = new Date(user.created_at);
-  const formattedDate = joinedDate.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
 
+export interface Achievement {
+  id: string;
+  name: string;
+  description: string;
+  icon: LucideIcon;
+  unlocked_at: string;
+}
+const achievements = [
+    {
+      id: "first-solve",
+      name: "First Blood",
+      description: "Solved your first problem.",
+      icon: Trophy,
+      unlocked_at: "2026-12-20T10:00:00Z",
+    },
+    {
+      id: "problem-50",
+      name: "Getting Started",
+      description: "Solved 50 problems.",
+      icon: Target,
+      unlocked_at: "2026-12-22T12:00:00Z",
+    },
+    {
+      id: "contest-10",
+      name: "Regular Competitor",
+      description: "Participated in 10 contests.",
+      icon: Sword,
+      unlocked_at: "2026-12-24T10:00:00Z",
+    },
+    {
+      id: "streak-7",
+      name: "Week Warrior",
+      description: "Maintained a 7-day solving streak.",
+      icon: Flame,
+      unlocked_at: "2026-12-24T15:00:00Z",
+    },
+]
+
+const UserInfo = () => {
+  const { data: profile} = useProfile();
+  const { user } = useAuth();
+  
+  const first_letter = user?.username[0];
+  const joinedDate = user?.created_at;
+  const formattedDate = joinedDate
+    ? new Date(joinedDate).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
+    : "Unknown";
   const username = user?.username || "Anonymous";
-  // const rank = user?.rank || "Unrated";
-  const full_name = user?.full_name?.trim() || username;
-  const description = user?.description || "Welcome to EasyJudge";
-  const institution = user?.institution || "EJ";
-  const location = user?.location || "Earth";
-  const contests = user?.contests || 0;
-  const solved = user?.solved || 0;
-  const submits = user?.submits || 0;
-  const achievements = user?.achievements || [];
+  const full_name = profile?.full_name?.trim() || username;
+  const description = profile?.description || "Welcome to EasyJudge";
+  const institution = profile?.institution || "EJ";
+  const location = profile?.location || "Earth";
+  const contests = 10;
+  const solved = 33;
+  const submits = 50;
+
   return (
     <div className="lg:w-[20%] space-y-4">
       <div className="flex flex-col gap-6 border border-gray-300 px-4 py-4 rounded-lg">

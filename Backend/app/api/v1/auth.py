@@ -127,6 +127,8 @@ async def register(user:UserCreate , db:Session=Depends(get_db)):
     check_pending_registration(db,user.email,user.username)
     pending, otp = create_pending_user(db, user)
 
+    print(otp)
+
     return {
         "status" : "ok",
         "email" : pending.email,
