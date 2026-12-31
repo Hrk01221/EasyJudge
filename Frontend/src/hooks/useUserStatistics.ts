@@ -3,7 +3,7 @@ import { getUserStatistics } from "../api/userStatistics"
 
 export const useUserStatistics = (userId?: number) => {
   return useQuery({
-    queryKey: ["user_statistics", userId],
+    queryKey: ["user_activity", userId],
     queryFn: () => getUserStatistics(userId!),
     enabled: userId !== undefined,
   })

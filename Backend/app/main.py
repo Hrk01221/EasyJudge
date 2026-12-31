@@ -40,6 +40,7 @@ from app.models.contest_problem import ContestProblem
 from app.models.contest_registration import ContestRegistration
 from app.models.contest_problem_result import ContestProblemResult
 from app.models.tag import Tag
+from app.models.user_activity import UserActivity
 
 
 class UserAdmin(ModelView, model=User):
@@ -130,6 +131,11 @@ class TagAdmin(ModelView, model=Tag):
     name_plural = "Tags"
     column_list = [Tag.id, Tag.name, Tag.slug]
 
+class UserActivityAdmin(ModelView, model=UserActivity):
+    name = "User Activity"
+    name_plural = "User Activities"
+    column_list = "__all__"
+    form_include_pk = True
 
 if settings.ENABLE_ADMIN:
     admin = Admin(app, engine)
@@ -137,7 +143,7 @@ if settings.ENABLE_ADMIN:
         UserAdmin, RefreshTokenAdmin, UserProfileAdmin,
         AchievementAdmin, UserAchievementAdmin, UserStatisticsAdmin,
         ContestAdmin, ProblemAdmin, ContestProblemAdmin,
-        ContestRegistrationAdmin, ContestProblemResultAdmin, TagAdmin,
+        ContestRegistrationAdmin, ContestProblemResultAdmin, TagAdmin, UserActivityAdmin
     ):
         admin.add_view(view)
 

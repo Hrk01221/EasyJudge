@@ -10,81 +10,6 @@ import DifficultyChart from "./DifficultyChart";
 import { useUserStatistics } from "../../../../hooks/useUserStatistics";
 import { useAuth } from "../../../../context/AuthContext";
 
-export const streakData = [
-  { date: "2025-12-27", count: 0 },
-  { date: "2025-12-28", count: 3 },
-  { date: "2025-12-29", count: 7 },
-  { date: "2025-12-30", count: 0 },
-  { date: "2025-12-31", count: 2 },
-  { date: "2026-01-01", count: 5 },
-  { date: "2026-01-02", count: 0 },
-  { date: "2026-01-03", count: 1 },
-  { date: "2026-01-04", count: 9 },
-  { date: "2026-01-05", count: 0 },
-  { date: "2026-01-06", count: 4 },
-  { date: "2026-01-07", count: 12 },
-  { date: "2026-01-08", count: 0 },
-  { date: "2026-01-09", count: 2 },
-  { date: "2026-01-10", count: 6 },
-  { date: "2026-01-11", count: 0 },
-  { date: "2026-01-12", count: 3 },
-  { date: "2026-01-13", count: 8 },
-  { date: "2026-01-14", count: 1 },
-  { date: "2026-01-15", count: 0 },
-  { date: "2026-01-16", count: 5 },
-  { date: "2026-01-17", count: 10 },
-  { date: "2026-01-18", count: 0 },
-  { date: "2026-01-19", count: 2 },
-  { date: "2026-01-20", count: 4 },
-  { date: "2026-01-21", count: 0 },
-  { date: "2026-01-22", count: 7 },
-  { date: "2026-01-23", count: 3 },
-  { date: "2026-01-24", count: 0 },
-  { date: "2026-01-25", count: 11 },
-  { date: "2026-01-26", count: 2 },
-  { date: "2026-01-27", count: 0 },
-  { date: "2026-01-28", count: 6 },
-  { date: "2026-01-29", count: 1 },
-  { date: "2026-01-30", count: 0 },
-  { date: "2026-01-31", count: 4 },
-  { date: "2026-02-01", count: 9 },
-  { date: "2026-02-02", count: 0 },
-  { date: "2026-02-03", count: 3 },
-  { date: "2026-02-04", count: 12 },
-  { date: "2026-02-05", count: 0 },
-  { date: "2026-02-06", count: 5 },
-  { date: "2026-02-07", count: 2 },
-  { date: "2026-02-08", count: 0 },
-  { date: "2026-02-09", count: 8 },
-  { date: "2026-02-10", count: 4 },
-  { date: "2026-02-11", count: 0 },
-  { date: "2026-02-12", count: 1 },
-  { date: "2026-02-13", count: 6 },
-  { date: "2026-02-14", count: 0 },
-  { date: "2026-02-15", count: 3 },
-  { date: "2026-02-16", count: 10 },
-  { date: "2026-02-17", count: 0 },
-  { date: "2026-02-18", count: 7 },
-  { date: "2026-02-19", count: 2 },
-  { date: "2026-02-20", count: 0 },
-  { date: "2026-02-21", count: 5 },
-  { date: "2026-02-22", count: 11 },
-  { date: "2026-02-23", count: 0 },
-  { date: "2026-02-24", count: 4 },
-  { date: "2026-02-25", count: 1 },
-  { date: "2026-02-26", count: 0 },
-  { date: "2026-02-27", count: 8 },
-  { date: "2026-02-28", count: 3 },
-  { date: "2026-03-01", count: 0 },
-  { date: "2026-03-02", count: 6 },
-  { date: "2026-03-03", count: 2 },
-  { date: "2026-03-04", count: 0 },
-  { date: "2026-03-05", count: 9 },
-  { date: "2026-03-06", count: 4 },
-  { date: "2026-03-07", count: 0 },
-  { date: "2026-03-08", count: 12 },
-  // ... continue the same pattern for the remaining dates
-];
 
 const RankCard = ({
   rating,
@@ -238,7 +163,7 @@ const OverviewSection = () => {
       </div>
 
       <RatingGraph/>
-      <Heatmap data={streakData} />
+      <Heatmap userId={user?.id}/>
       <DifficultyChart />
       <ProgressByTopic />
       <div className="grid lg:grid-cols-2 gap-4 lg:gap-8">

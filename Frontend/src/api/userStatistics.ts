@@ -18,8 +18,17 @@ export interface UserStatistics {
   current_streak: number;
   max_streak: number;
 }
-
+export interface UserActivity {
+  date: string;
+  submissions: number;
+  solved: number;
+}
 export const getUserStatistics = (userId: number) =>
   api
-    .get<ApiResponse<UserStatistics>>(`statistics/get-statistics/${userId}`)
-    .then((res) => res.data.data)
+    .get<ApiResponse<UserStatistics>>(`users/${userId}/statistics`)
+    .then((res) => res.data.data);
+
+export const getUserActivity = (userId: number) =>
+  api
+    .get<ApiResponse<UserActivity[]>>(`users/${userId}/activity`)
+    .then((res) => res.data.data);

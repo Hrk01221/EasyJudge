@@ -30,7 +30,7 @@ def get_user_contests(user_id: int, db: Session = Depends(get_db)):
     )
 
     return {
-        "status": "success",
+        "status": "ok",
         "data": [
             {
                 "contest_id": c.id,

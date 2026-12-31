@@ -22,10 +22,10 @@ export interface UserProfileUpdate {
   description: string;
 }
 
-export const getProfileInfo = ()=>
-    api.get<ApiResponse<UserProfile>>("profile/get-profile").then((res)=>res.data.data)
+export const getProfileInfo = (userId: number)=>
+    api.get<ApiResponse<UserProfile>>(`users/${userId}/profile`).then((res)=>res.data.data)
 
 export const updateProfileInfo = (data: UserProfileUpdate) =>
   api
-    .patch<ApiResponse<UserProfile>>("profile/update-profile", data)
+    .patch<ApiResponse<UserProfile>>("users/update-profile", data)
     .then((res) => res.data.data);

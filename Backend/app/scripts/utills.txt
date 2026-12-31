@@ -9,3 +9,23 @@ slugify("Two Sum II!")   # "two-sum-ii"
 # assign
 # problem.tags = [dp_tag, graph_tag]
 # db.query(Problem).filter(Problem.tags.any(Tag.slug == "dynamic-programming")).all()
+
+# activity mapper
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from sqlalchemy.dialects.postgresql import insert
+
+TZ = ZoneInfo("Asia/Dhaka")  # where a "day" starts and ends
+
+def record_activity(db, user_id: int, first_solve: bool):
+    stmt = insert(UserActivity).values(
+        user_id=user_id, date=datetime.now(TZ).date(),
+        submissions=1, solved=int(first_solve),
+    )
+    db.execute(stmt.on_conflict_do_update(
+        index_elements=["user_id", "date"],
+        set_={
+            "submissions": UserActivity.submissions + 1,
+            "solved": UserActivity.solved + int(first_solve),
+        },
+    ))  # the caller commits

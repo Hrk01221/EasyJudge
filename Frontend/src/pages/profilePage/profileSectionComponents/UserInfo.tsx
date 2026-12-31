@@ -5,8 +5,8 @@ import { useProfile } from "../../../hooks/useProfile";
 import { useUserStatistics } from "../../../hooks/useUserStatistics";
 
 const UserInfo = () => {
-  const { data: profile } = useProfile();
   const { user } = useAuth();
+  const { data: profile } = useProfile(user?.id);
   const { data: userStatistics} = useUserStatistics(user?.id);
   const {
     data: achievements = [],

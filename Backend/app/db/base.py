@@ -12,6 +12,7 @@ from app.models.contest_problem import ContestProblem
 from app.models.contest_registration import ContestRegistration
 from app.models.contest_problem_result import ContestProblemResult
 from app.models.tag import Tag
+from app.models.user_activity import UserActivity
 
 from app.models.refresh_token import RefreshToken
 from app.models.resetpassword_token import ResetPasswordToken

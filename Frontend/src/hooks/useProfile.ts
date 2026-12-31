@@ -1,13 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { getProfileInfo } from "../api/profile";
 
-export const useProfile = () => {
+export const useProfile = (userId?: number) => {
   return useQuery({
-    queryKey: ["profile"],
-    queryFn: async () => {
-      const response = await getProfileInfo();
-      return response; // { status, data } -> data
-    },
-    staleTime: 0,
+    queryKey: ["profile" , userId],
+    queryFn: () => getProfileInfo(userId!),
+    enabled: userId !== undefined,
   });
 };

@@ -16,5 +16,5 @@ export interface Achievement {
 
 export const getAchievements = (userId: number) =>
   api
-    .get<ApiResponse<Achievement[]>>(`achievements/${userId}`)
+    .get<ApiResponse<Achievement[]>>(`/users/${userId}/achievements`)
     .then((res) => res.data.data)
