@@ -1,6 +1,6 @@
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
-from app.models.user_models.user_profile import UserProfile
+from app.models.user_profile import UserProfile
 from app.schemas.userProfile_schema import UserProfileResponse
 
 def get_profile_info(db:Session,id:int):

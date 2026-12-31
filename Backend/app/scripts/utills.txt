@@ -1,0 +1,291 @@
+# for problem
+import re
+def slugify(title: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+
+slugify("Two Sum II!")   # "two-sum-ii"
+
+
+# assign
+# problem.tags = [dp_tag, graph_tag]
+# db.query(Problem).filter(Problem.tags.any(Tag.slug == "dynamic-programming")).all()
+
+# activity mapper
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from sqlalchemy.dialects.postgresql import insert
+
+TZ = ZoneInfo("Asia/Dhaka")  # where a "day" starts and ends
+
+def record_activity(db, user_id: int, first_solve: bool):
+    stmt = insert(UserActivity).values(
+        user_id=user_id, date=datetime.now(TZ).date(),
+        submissions=1, solved=int(first_solve),
+    )
+    db.execute(stmt.on_conflict_do_update(
+        index_elements=["user_id", "date"],
+        set_={
+            "submissions": UserActivity.submissions + 1,
+            "solved": UserActivity.solved + int(first_solve),
+        },
+    ))  # the caller commits
+
+INSERT INTO tags (name, slug) VALUES
+    ('2-SAT', '2-sat'),
+    ('Binary Search', 'binary-search'),
+    ('Bitmasks', 'bitmasks'),
+    ('Brute Force', 'brute-force'),
+    ('Chinese Remainder Theorem', 'chinese-remainder-theorem'),
+    ('Combinatorics', 'combinatorics'),
+    ('Constructive Algorithms', 'constructive-algorithms'),
+    ('Data Structures', 'data-structures'),
+    ('DFS and Similar', 'dfs-and-similar'),
+    ('Divide and Conquer', 'divide-and-conquer'),
+    ('Dynamic Programming', 'dynamic-programming'),
+    ('DSU', 'dsu'),
+    ('Expression Parsing', 'expression-parsing'),
+    ('FFT', 'fft'),
+    ('Flows', 'flows'),
+    ('Games', 'games'),
+    ('Geometry', 'geometry'),
+    ('Graph Matchings', 'graph-matchings'),
+    ('Graphs', 'graphs'),
+    ('Greedy', 'greedy'),
+    ('Hashing', 'hashing'),
+    ('Implementation', 'implementation'),
+    ('Interactive', 'interactive'),
+    ('Math', 'math'),
+    ('Matrices', 'matrices'),
+    ('Meet in the Middle', 'meet-in-the-middle'),
+    ('Number Theory', 'number-theory'),
+    ('Probabilities', 'probabilities'),
+    ('Schedules', 'schedules'),
+    ('Shortest Paths', 'shortest-paths'),
+    ('Sortings', 'sortings'),
+    ('String Suffix Structures', 'string-suffix-structures'),
+    ('Strings', 'strings'),
+    ('Ternary Search', 'ternary-search'),
+    ('Trees', 'trees'),
+    ('Two Pointers', 'two-pointers')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO problems (
+    slug,
+    title,
+    statement,
+    rating,
+    difficulty,
+    time_limit_ms,
+    memory_limit_mb,
+    is_public
+)
+VALUES
+-- Easy (800–1000)
+(
+    'sum-of-two-numbers',
+    'Sum of Two Numbers',
+    'Given two integers A and B, calculate and print their sum.',
+    800,
+    'easy',
+    1000,
+    256,
+    TRUE
+),
+(
+    'even-or-odd',
+    'Even or Odd',
+    'Given an integer N, determine whether it is even or odd.',
+    800,
+    'easy',
+    1000,
+    256,
+    TRUE
+),
+(
+    'maximum-of-three',
+    'Maximum of Three',
+    'Given three integers A, B, and C, find and print the maximum value.',
+    900,
+    'easy',
+    1000,
+    256,
+    TRUE
+),
+(
+    'reverse-an-array',
+    'Reverse an Array',
+    'Given an array of N integers, print its elements in reverse order.',
+    900,
+    'easy',
+    1000,
+    256,
+    TRUE
+),
+(
+    'count-vowels',
+    'Count Vowels',
+    'Given a string S, count the number of vowels (a, e, i, o, u) in the string. The string contains only lowercase English letters.',
+    1000,
+    'easy',
+    1000,
+    256,
+    TRUE
+),
+
+-- Medium (1100–1500)
+(
+    'two-sum',
+    'Two Sum',
+    'Given an array of N integers and an integer X, determine whether there exist two distinct elements whose sum equals X.',
+    1100,
+    'medium',
+    2000,
+    256,
+    TRUE
+),
+(
+    'prefix-sum-queries',
+    'Prefix Sum Queries',
+    'Given an array of N integers, answer Q queries. Each query contains L and R. Print the sum of elements from index L to R inclusive. Use 1-based indexing.',
+    1200,
+    'medium',
+    2000,
+    256,
+    TRUE
+),
+(
+    'longest-increasing-subsequence',
+    'Longest Increasing Subsequence',
+    'Given an array of N integers, find the length of the longest strictly increasing subsequence.',
+    1400,
+    'medium',
+    2000,
+    256,
+    TRUE
+),
+(
+    'balanced-parentheses',
+    'Balanced Parentheses',
+    'Given a string containing only opening and closing parentheses, determine whether the sequence is balanced.',
+    1300,
+    'medium',
+    2000,
+    256,
+    TRUE
+),
+(
+    'shortest-path',
+    'Shortest Path',
+    'Given an undirected unweighted graph with N vertices and M edges, find the shortest distance from vertex 1 to vertex N. Print -1 if the destination is unreachable.',
+    1500,
+    'medium',
+    2000,
+    256,
+    TRUE
+),
+
+-- Hard (1600–2200)
+(
+    'range-minimum-query',
+    'Range Minimum Query',
+    'Given an array of N integers, process Q queries. Each query gives L and R. Print the minimum element in the range [L, R].',
+    1600,
+    'hard',
+    2000,
+    256,
+    TRUE
+),
+(
+    'maximum-subarray-sum',
+    'Maximum Subarray Sum',
+    'Given an array of N integers, find the maximum possible sum of a non-empty contiguous subarray.',
+    1700,
+    'hard',
+    2000,
+    256,
+    TRUE
+),
+(
+    'number-of-connected-components',
+    'Connected Components',
+    'Given an undirected graph with N vertices and M edges, determine the number of connected components in the graph.',
+    1800,
+    'hard',
+    2000,
+    256,
+    TRUE
+),
+(
+    'knapsack-optimization',
+    'Knapsack Optimization',
+    'You are given N items, each having a weight and a value, and a knapsack with capacity W. Find the maximum total value you can obtain without exceeding the capacity.',
+    1900,
+    'hard',
+    3000,
+    256,
+    TRUE
+),
+(
+    'minimum-spanning-tree',
+    'Minimum Spanning Tree',
+    'Given a connected weighted undirected graph with N vertices and M edges, find the minimum total weight of a spanning tree.',
+    2100,
+    'hard',
+    3000,
+    256,
+    TRUE
+);
+
+INSERT INTO problem_tags (problem_id, tag_id)
+SELECT p.id, t.id
+FROM (
+    VALUES
+        ('sum-of-two-numbers', 'implementation'),
+        ('sum-of-two-numbers', 'math'),
+
+        ('even-or-odd', 'implementation'),
+        ('even-or-odd', 'math'),
+
+        ('maximum-of-three', 'implementation'),
+        ('maximum-of-three', 'brute-force'),
+
+        ('reverse-an-array', 'implementation'),
+        ('reverse-an-array', 'two-pointers'),
+
+        ('count-vowels', 'strings'),
+        ('count-vowels', 'implementation'),
+
+        ('two-sum', 'data-structures'),
+        ('two-sum', 'brute-force'),
+
+        ('prefix-sum-queries', 'data-structures'),
+        ('prefix-sum-queries', 'implementation'),
+
+        ('longest-increasing-subsequence', 'dynamic-programming'),
+        ('longest-increasing-subsequence', 'binary-search'),
+
+        ('balanced-parentheses', 'strings'),
+        ('balanced-parentheses', 'data-structures'),
+
+        ('shortest-path', 'graphs'),
+        ('shortest-path', 'shortest-paths'),
+
+        ('range-minimum-query', 'data-structures'),
+        ('range-minimum-query', 'trees'),
+
+        ('maximum-subarray-sum', 'dynamic-programming'),
+        ('maximum-subarray-sum', 'greedy'),
+
+        ('number-of-connected-components', 'graphs'),
+        ('number-of-connected-components', 'dfs-and-similar'),
+        ('number-of-connected-components', 'dsu'),
+
+        ('knapsack-optimization', 'dynamic-programming'),
+
+        ('minimum-spanning-tree', 'graphs'),
+        ('minimum-spanning-tree', 'greedy'),
+        ('minimum-spanning-tree', 'dsu')
+) AS mapping(problem_slug, tag_slug)
+JOIN problems p ON p.slug = mapping.problem_slug
+JOIN tags t ON t.slug = mapping.tag_slug
+ON CONFLICT DO NOTHING;

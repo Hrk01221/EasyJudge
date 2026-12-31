@@ -35,8 +35,6 @@ const router = createBrowserRouter([
       { path: "/compiler", element: <Compiler /> },
       { path: "/reset-password", element: <ResetPassword /> },
 
-      { path: "/profile", element: <Profile /> },
-
       // only when signed out
       {
         element: <GuestRoute />,
@@ -53,6 +51,7 @@ const router = createBrowserRouter([
         children: [
           { path: "/gen-tc", element: <TestGenerator /> },
           { path: "/change-password", element: <ChangePassword /> },
+          { path: "/profile", element: <Profile /> },
         ],
       },
     ],

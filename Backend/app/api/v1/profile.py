@@ -4,15 +4,18 @@ from app.api.deps import verify_token
 from app.services.profile_service import get_profile_info , update_profile_info
 from app.db.session import get_db
 from app.schemas.userProfile_schema import UserProfileResponse
+from app.models.user import User
 
-router = APIRouter()
+router = APIRouter(prefix="/users" , tags=["profile"])
 
 # get User Profile info
-@router.get("/get-profile")
-def get_profile(user = Depends(verify_token) , db: Session = Depends(get_db)):
+@router.get("/{user_id}/profile")
+def get_profile(user_id : int , db: Session = Depends(get_db)):
+    if db.get(User, user_id) is None:
+            raise HTTPException(404, "User not found")
     return {
         "status" : "ok",
-        "data" : get_profile_info(db,user.id)
+        "data" : get_profile_info(db,user_id)
     }
 
 # Update User Profile info

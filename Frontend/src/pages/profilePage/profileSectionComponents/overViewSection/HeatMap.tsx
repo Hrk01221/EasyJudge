@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
-
-type Day = { date: string; count: number };
+import { useUserActivity } from "../../../../hooks/useUserActivity";
 
 const color = (n: number) =>
   n === 0
@@ -13,7 +12,8 @@ const color = (n: number) =>
           ? "bg-orange-600"
           : "bg-orange-800";
 
-const Heatmap = ({ data }: { data: Day[] }) => {
+const Heatmap = ({ userId }: { userId?: number }) => {
+  const { data: userActivity } = useUserActivity(userId);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // start scrolled to the latest week
@@ -22,7 +22,7 @@ const Heatmap = ({ data }: { data: Day[] }) => {
     if (el) el.scrollLeft = el.scrollWidth;
   }, []);
 
-  const counts = new Map(data.map((d) => [d.date, d.count]));
+  const byDate = new Map((userActivity ?? []).map((d) => [d.date, d]));
 
   const today = new Date(
     new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" }),
@@ -30,10 +30,15 @@ const Heatmap = ({ data }: { data: Day[] }) => {
   const day = new Date(today);
   day.setUTCDate(day.getUTCDate() - 52 * 7 - day.getUTCDay());
 
-  const days: Day[] = [];
+  const days: { date: string; count: number; solved: number }[] = [];
   while (day <= today) {
     const date = day.toISOString().slice(0, 10);
-    days.push({ date, count: counts.get(date) ?? 0 });
+    const activity = byDate.get(date);
+    days.push({
+      date,
+      count: activity?.submissions ?? 0,
+      solved: activity?.solved ?? 0,
+    });
     day.setUTCDate(day.getUTCDate() + 1);
   }
 
@@ -51,7 +56,7 @@ const Heatmap = ({ data }: { data: Day[] }) => {
           {days.map((d) => (
             <div
               key={d.date}
-              title={`${d.date}: ${d.count} submissions`}
+              title={`${d.date}: ${d.count} submissions, ${d.solved} solved`}
               className={`h-2.5 w-2.5 rounded-xs sm:h-3 sm:w-3 ${color(d.count)}`}
             />
           ))}

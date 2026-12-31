@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import {
   LineChart,
   Line,
@@ -10,6 +10,8 @@ import {
   type TooltipContentProps,
 } from "recharts";
 import { RANKS } from "../../../../constants/ranks";
+import { useAuth } from "../../../../context/AuthContext";
+import { UseContestHistory } from "../../../../hooks/useContestHistory";
 
 export type RatingChange = {
   contest: string;
@@ -62,20 +64,62 @@ function RatingTooltip({
   );
 }
 
-export function RatingGraph({ history }: { history: RatingChange[] }) {
+export function RatingGraph() {
+  const { user } = useAuth();
+  const {
+    data: contestHistory,
+    isLoading,
+    isError,
+  } = UseContestHistory(user?.id);
+
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // API rows -> graph points (rated, finished contests only), oldest first
+  const data: RatingChange[] = useMemo(
+    () =>
+      (contestHistory ?? [])
+        .flatMap((c) =>
+          c.rating_after === null || c.rank === null
+            ? []
+            : [
+                {
+                  contest: c.title,
+                  time: new Date(c.start_time).getTime(),
+                  rank: c.rank,
+                  oldRating: c.rating_before ?? c.rating_after,
+                  newRating: c.rating_after,
+                },
+              ],
+        )
+        .sort((a, b) => a.time - b.time),
+    [contestHistory],
+  );
 
   // start scrolled to the latest contest
   useEffect(() => {
     const el = scrollRef.current;
     if (el) el.scrollLeft = el.scrollWidth;
-  }, [history.length]);
+  }, [data.length]);
 
-  if (!history.length) {
-    return <p className="text-sm text-gray-500">No rated contests yet.</p>;
+  if (isLoading) {
+    return <p className="text-sm text-gray-500">Loading...</p>;
   }
 
-  const data = [...history].sort((a, b) => a.time - b.time);
+  if (isError) {
+    return (
+      <p className="text-sm text-red-500">Couldn't load rating history.</p>
+    );
+  }
+
+  if (!data.length) {
+    return <div className="text-sm text-black h-40 sm:h-55 border border-dashed border-gray-300 p-2 sm:p-4 rounded-lg flex justify-center items-center">
+      <div className="flex flex-col justify-center items-center">
+        <span>No rated contests yet.</span>
+        <span className="text-xs lg:text-base font-bold text-red-500">Participate in your first rated contest to climb rating!</span>
+      </div>
+    </div>;
+  }
+
   const ratings = data.map((h) => h.newRating);
 
   const min = Math.max(0, Math.floor((Math.min(...ratings) - 200) / 100) * 100);
@@ -84,10 +128,7 @@ export function RatingGraph({ history }: { history: RatingChange[] }) {
   return (
     <div className="w-full min-w-0 rounded-lg border border-gray-200 bg-white p-2 sm:p-4">
       <div ref={scrollRef} className="overflow-x-auto">
-        <div
-          className="h-56 sm:h-75"
-          style={{ minWidth: data.length * 48 }}
-        >
+        <div className="h-56 sm:h-75" style={{ minWidth: data.length * 48 }}>
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
               data={data}
