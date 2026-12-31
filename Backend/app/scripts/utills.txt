@@ -1,0 +1,11 @@
+# for problem
+import re
+def slugify(title: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+
+slugify("Two Sum II!")   # "two-sum-ii"
+
+
+# assign
+# problem.tags = [dp_tag, graph_tag]
+# db.query(Problem).filter(Problem.tags.any(Tag.slug == "dynamic-programming")).all()

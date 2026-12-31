@@ -45,12 +45,6 @@ class User(Base):
         passive_deletes=True,
     )
 
-    # achievements = relationship(
-    #     "UserAchievement",
-    #     back_populates="user",
-    #     cascade="all, delete-orphan"
-    # )
-
     # contest_history = relationship(
     #     "UserContestHistory",
     #     back_populates="user",
